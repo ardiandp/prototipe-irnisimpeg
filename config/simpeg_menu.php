@@ -53,9 +53,12 @@ return [
     [
         'label' => 'Rekrutmen',
         'icon' => 'bi bi-briefcase',
-        'route' => 'recruitment.index',
         'active' => ['recruitment*'],
         'permission' => 'recruitment.view',
+        'children' => [
+            ['label' => 'Lowongan & MPR', 'route' => 'recruitment.index', 'active' => ['recruitment']],
+            ['label' => 'Kandidat & Pipeline', 'route' => 'recruitment.candidates.index', 'active' => ['recruitment/candidates*']],
+        ],
     ],
     [
         'label' => 'Onboarding & Offboarding',

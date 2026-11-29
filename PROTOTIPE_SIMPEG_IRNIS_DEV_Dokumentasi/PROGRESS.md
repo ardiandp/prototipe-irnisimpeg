@@ -63,11 +63,40 @@
 | P04-T02 | Approval inbox | DONE | `artisan test` (45/45 pass, 289 assertions) | `bfa036e` |
 | P04-T03 | Notifikasi in-app | DONE | `migrate` & `artisan test` (47/47 pass) | `e5fefd5` |
 | P04-T04 | Audit log | DONE | `migrate` & `artisan test` (49/49 pass) | `2b8625e` |
-| P05-T01 | Manpower request dan vacancy | DONE | `migrate` & `artisan test` (51/51 pass) | Pending commit |
+| P05-T01 | Manpower request dan vacancy | DONE | `migrate` & `artisan test` (51/51 pass) | `2c92abb` |
+| P05-T02 | Candidate management dan pipeline | DONE | `migrate` & `artisan test` (54/54 pass) | `124b390` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P05-T02 — Candidate management dan pipeline
+- Status: DONE
+- Tujuan: Mengelola pelamar rekrutmen (kandidat) dan memfasilitasi visualisasi serta perpindahan tahapan pipeline (applied, screening, interview, offered, hired, rejected) dengan audit log dan otorisasi RBAC.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000009_create_candidates_table.php` dan model `Candidate`.
+  - Menghubungkan relasi `JobVacancy::candidates()`.
+  - Membuat Form Request `StoreCandidateRequest` dan `UpdateCandidateStageRequest` dengan pengecekan permission `recruitment.manage`.
+  - Membuat controller `App\Http\Controllers\Recruitment\CandidateController` untuk listing pipeline, filter lowongan/stage, pendaftaran kandidat, serta update tahapan/rating dengan audit log (`recruitment.candidate_registered` & `recruitment.candidate_stage_updated`).
+  - Merancang UI responsif AdminLTE 4 di `resources/views/recruitment/candidates/index.blade.php` lengkap dengan kartu ringkasan status stage counter, form pendaftaran kandidat collapsible, filter dropdown, dan kontrol update tahapan per kandidat.
+  - Memperbarui menu sidebar `config/simpeg_menu.php` dengan submenu Rekrutmen ('Lowongan & MPR' dan 'Kandidat & Pipeline').
+  - Menambahkan pengujian komprehensif `tests/Feature/CandidatePipelineTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000009_create_candidates_table.php`
+  - `app/Models/Candidate.php`
+  - `app/Models/JobVacancy.php`
+  - `app/Http/Requests/Recruitment/StoreCandidateRequest.php`
+  - `app/Http/Requests/Recruitment/UpdateCandidateStageRequest.php`
+  - `app/Http/Controllers/Recruitment/CandidateController.php`
+  - `resources/views/recruitment/candidates/index.blade.php`
+  - `resources/views/recruitment/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/CandidatePipelineTest.php`
+- Test/command: `artisan test --filter=CandidatePipelineTest` (3/3 passed) & `artisan test` (54/54 passed, 330 assertions) in 8797ms.
+- Hasil: Kandidat tersimpan di database, stage dan rating dapat diubah, audit log tercatat, serta akses dibatasi sesuai RBAC.
+- Acceptance criteria: Seluruh fitur kandidat & pipeline berfungsi dan 100% test lulus.
+- Commit: Akan di-commit pada langkah ini (`[P05-T02]`).
 
 ### P05-T01 — Manpower request dan vacancy
 - Status: DONE

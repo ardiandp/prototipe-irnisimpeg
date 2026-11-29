@@ -32,6 +32,9 @@
               <td>{{ $vacancy->quota }}</td>
               <td><x-status-badge :status="$vacancy->status === 'open' ? 'active' : ($vacancy->status === 'closed' ? 'inactive' : 'draft')" :label="ucfirst($vacancy->status)" /></td>
               <td class="text-end">
+                <a href="{{ route('recruitment.candidates.index', ['vacancy_id' => $vacancy->id]) }}" class="btn btn-sm btn-outline-info me-1" title="Lihat Pelamar">
+                  <i class="bi bi-people"></i>
+                </a>
                 @if (auth()->user()->hasPermission('recruitment.manage'))
                   <form method="POST" action="{{ route('recruitment.vacancies.status', $vacancy) }}" class="d-inline">
                     @csrf

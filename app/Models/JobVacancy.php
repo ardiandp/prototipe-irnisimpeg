@@ -49,4 +49,9 @@ class JobVacancy extends Model
     {
         return $this->belongsTo(Branch::class);
     }
+
+    public function candidates()
+    {
+        return $this->hasMany(Candidate::class);
+    }
 }

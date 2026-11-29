@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
+use App\Http\Controllers\Recruitment\CandidateController;
 use App\Http\Controllers\Recruitment\RecruitmentController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,14 +43,17 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('recruitment')->name('recruitment.')->group(function () {
-        Route::get('/', [RecruitmentController::class, 'index'])
-            ->middleware('permission:recruitment.view')
-            ->name('index');
+        Route::middleware('permission:recruitment.view')->group(function () {
+            Route::get('/', [RecruitmentController::class, 'index'])->name('index');
+            Route::get('/candidates', [CandidateController::class, 'index'])->name('candidates.index');
+        });
 
         Route::middleware('permission:recruitment.manage')->group(function () {
             Route::post('/manpower-requests', [RecruitmentController::class, 'storeManpowerRequest'])->name('manpower.store');
             Route::post('/vacancies', [RecruitmentController::class, 'storeVacancy'])->name('vacancies.store');
             Route::patch('/vacancies/{vacancy}/status', [RecruitmentController::class, 'updateVacancyStatus'])->name('vacancies.status');
+            Route::post('/candidates', [CandidateController::class, 'store'])->name('candidates.store');
+            Route::patch('/candidates/{candidate}/stage', [CandidateController::class, 'updateStage'])->name('candidates.stage');
         });
     });
 
