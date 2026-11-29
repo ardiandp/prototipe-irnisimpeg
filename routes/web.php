@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
+use App\Http\Controllers\Recruitment\RecruitmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -38,6 +39,18 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware('permission:admin.view')->group(function () {
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    });
+
+    Route::prefix('recruitment')->name('recruitment.')->group(function () {
+        Route::get('/', [RecruitmentController::class, 'index'])
+            ->middleware('permission:recruitment.view')
+            ->name('index');
+
+        Route::middleware('permission:recruitment.manage')->group(function () {
+            Route::post('/manpower-requests', [RecruitmentController::class, 'storeManpowerRequest'])->name('manpower.store');
+            Route::post('/vacancies', [RecruitmentController::class, 'storeVacancy'])->name('vacancies.store');
+            Route::patch('/vacancies/{vacancy}/status', [RecruitmentController::class, 'updateVacancyStatus'])->name('vacancies.status');
+        });
     });
 
     Route::prefix('organization')->name('organization.')->group(function () {

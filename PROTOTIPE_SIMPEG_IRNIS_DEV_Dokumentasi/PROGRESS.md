@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P05 — Recruitment, Onboarding, Offboarding
-- **Current Task:** P05-T01 — Manpower request dan vacancy
+- **Current Task:** P05-T02 — Candidate management dan pipeline
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 76%
+- **Overall Progress:** 78%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `e5fefd5` (`P04-T03`)
+- **Last Commit:** `2b8625e` (`P04-T04`)
 
 ## Keputusan Tetap
 
@@ -31,7 +31,7 @@
 | P02 | Autentikasi, Role, Permission, dan Organisasi | DONE |
 | P03 | Master Data Pegawai | DONE |
 | P04 | Workflow, Approval, Notifikasi, dan Audit | DONE |
-| P05 | Recruitment, Onboarding, Offboarding | TODO |
+| P05 | Recruitment, Onboarding, Offboarding | IN_PROGRESS |
 | P06 | Attendance, Shift, Leave, dan Overtime | TODO |
 | P07 | Performance, Training, Career, Organization | TODO |
 | P08 | Dokumen, Disiplin, dan Aset | TODO |
@@ -62,11 +62,26 @@
 | P04-T01 | Model workflow sederhana | DONE | `migrate` & `artisan test` (43/43 pass) | `0672ed8` |
 | P04-T02 | Approval inbox | DONE | `artisan test` (45/45 pass, 289 assertions) | `bfa036e` |
 | P04-T03 | Notifikasi in-app | DONE | `migrate` & `artisan test` (47/47 pass) | `e5fefd5` |
-| P04-T04 | Audit log | DONE | `migrate` & `artisan test` (49/49 pass) | Pending commit |
+| P04-T04 | Audit log | DONE | `migrate` & `artisan test` (49/49 pass) | `2b8625e` |
+| P05-T01 | Manpower request dan vacancy | DONE | `migrate` & `artisan test` (51/51 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P05-T01 — Manpower request dan vacancy
+- Status: DONE
+- Tujuan: menyediakan pengelolaan Manpower Request (dengan approval workflow) dan Job Vacancy.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000008_create_recruitment_core_tables.php` (`manpower_requests`, `job_vacancies`).
+  - Membuat model `ManpowerRequest`, `JobVacancy`, Form Request (`StoreManpowerRequest`, `StoreJobVacancyRequest`), serta `RecruitmentController`.
+  - Membuat tampilan AdminLTE 4 `resources/views/recruitment/index.blade.php` dan route `/recruitment/*` dengan middleware RBAC (`recruitment.view` / `recruitment.manage`).
+  - Menambahkan `tests/Feature/RecruitmentVacancyTest.php`.
+- File yang dibuat/diubah: migration recruitment core, 2 model, 2 Form Request, `RecruitmentController.php`, `recruitment/index.blade.php`, `routes/web.php`, `RecruitmentVacancyTest.php`.
+- Test/command: `php.exe artisan migrate --force` & `php.exe artisan test` (unsandboxed) -> `51 passed (321 assertions)` in `8832ms`.
+- Hasil: Manpower Request terhubung ke approval workflow dan lowongan dapat dibuat serta dibuka/ditutup.
+- Acceptance criteria: Manpower request dan vacancy tersedia sesuai RBAC.
+- Commit: Akan di-commit pada langkah ini (`[P05-T01]`).
 
 ### P04-T04 — Audit log
 - Status: DONE
@@ -386,6 +401,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P04-T02 | `php.exe artisan test` | PASS (45/45) | 45 tests, 289 assertions (Approval Inbox, validasi reject, RBAC) |
 | 2026-11-29 | P04-T03 | `migrate` & `artisan test` | PASS (47/47) | 47 tests, 296 assertions (notifikasi in-app & status terbaca) |
 | 2026-11-29 | P04-T04 | `migrate` & `artisan test` | PASS (49/49) | 49 tests, 308 assertions (audit log, sanitasi secret, RBAC admin) |
+| 2026-11-29 | P05-T01 | `migrate` & `artisan test` | PASS (51/51) | 51 tests, 321 assertions (manpower request, vacancy, approval, RBAC) |
 
 ## Commit Log
 
@@ -410,6 +426,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P04-T01 | `0672ed8` | `feat(workflow): add simple approval workflow model and service [P04-T01]` |
 | P04-T02 | `bfa036e` | `feat(approval): implement approval inbox, decision validation, and RBAC [P04-T02]` |
 | P04-T03 | `e5fefd5` | `feat(notifications): add in-app notifications for approvals and navbar [P04-T03]` |
+| P04-T04 | `2b8625e` | `feat(audit): add AuditLogService, integrations, and admin viewer [P04-T04]` |
 
 ## Known Issues / Blockers
 
@@ -417,7 +434,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P05-T01 — Manpower request dan vacancy.
+P05-T02 — Candidate management dan pipeline.
 
 ## Cara Memperbarui File Ini
 
