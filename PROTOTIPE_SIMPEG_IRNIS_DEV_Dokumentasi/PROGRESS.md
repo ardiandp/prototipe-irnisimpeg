@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P02 — Autentikasi, Role, Permission, dan Organisasi
-- **Current Task:** P02-T02 — Struktur organisasi
+- **Current Task:** P02-T03 — RBAC
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 29%
+- **Overall Progress:** 33%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `bc80eb1` (`P01-T03`)
+- **Last Commit:** `9057fde` (`P02-T01`)
 
 ## Keputusan Tetap
 
@@ -49,11 +49,27 @@
 | P01-T01 | Layout utama | DONE | `artisan test` (3/3 pass) | `9cfec3a` |
 | P01-T02 | Komponen navigasi | DONE | `artisan test` (3/3 pass, 15 assertions) | `02d6c58` |
 | P01-T03 | Komponen UI reusable | DONE | `artisan test` (4/4 pass, 22 assertions) | `bc80eb1` |
-| P02-T01 | Autentikasi demo | DONE | `db:seed` & `artisan test` (10/10 pass) | Pending commit |
+| P02-T01 | Autentikasi demo | DONE | `db:seed` & `artisan test` (10/10 pass) | `9057fde` |
+| P02-T02 | Struktur organisasi | DONE | `migrate`, `db:seed`, `artisan test` (14/14 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P02-T02 — Struktur organisasi
+- Status: DONE
+- Tujuan: menyediakan struktur organisasi perusahaan (company, branch, department, job grade, position) serta relasi atasan-bawahan.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000001_create_organization_tables.php` untuk tabel `companies`, `branches`, `departments` (termasuk `parent_id`, `manager_user_id`, `cost_center`), `job_grades`, dan `positions` (`reports_to_position_id`).
+  - Membuat model `Company`, `Branch`, `Department`, `JobGrade`, dan `Position` beserta relasi Eloquent.
+  - Membuat `database/seeders/OrganizationSeeder.php` (1 perusahaan, 3 cabang, 8 departemen, 5 grade, 24 jabatan dengan hierarki `reports_to_position_id`) dan memanggilnya dari `DatabaseSeeder.php`.
+  - Membuat Form Request, Controller (`BranchController`, `DepartmentController`, `PositionController`), route `/organization/{branches,departments,positions}`, serta tampilan AdminLTE 4.
+  - Menambahkan `tests/Feature/OrganizationTest.php`.
+- File yang dibuat/diubah: migration organisasi, 5 model organisasi, `OrganizationSeeder.php`, `DatabaseSeeder.php`, 3 Form Request, 3 Controller, 3 view Blade, `routes/web.php`, `tests/Feature/OrganizationTest.php`.
+- Test/command: `php.exe artisan migrate --force`, `php.exe artisan db:seed`, `php.exe artisan test` (unsandboxed) -> `14 passed (68 assertions)` in `6498ms`.
+- Hasil: Struktur organisasi dan hierarki jabatan terpasang dan dapat dikelola melalui UI AdminLTE 4.
+- Acceptance criteria: Company, branch, department, position, grade/level, cost center, dan relasi atasan-bawahan tersedia.
+- Commit: Akan di-commit pada langkah ini (`[P02-T02]`).
 
 ### P02-T01 — Autentikasi demo
 - Status: DONE
@@ -177,6 +193,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P01-T02 | `php.exe artisan test` | PASS (3/3) | 3 tests, 15 assertions (navigasi, sidebar, navbar, footer, asset lokal) |
 | 2026-11-29 | P01-T03 | `php.exe artisan test` | PASS (4/4) | 4 tests, 22 assertions (komponen UI reusable + `/dashboard`) |
 | 2026-11-29 | P02-T01 | `php.exe artisan db:seed` & `php.exe artisan test` | PASS (10/10) | 10 tests, 43 assertions (auth, proteksi route, seeder 8 akun demo) |
+| 2026-11-29 | P02-T02 | `migrate`, `db:seed`, `artisan test` | PASS (14/14) | 14 tests, 68 assertions (struktur organisasi & hierarki) |
 
 ## Commit Log
 
@@ -188,6 +205,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P01-T01 | `9cfec3a` | `feat(layout): integrate AdminLTE 4 master layouts [P01-T01]` |
 | P01-T02 | `02d6c58` | `feat(nav): add AdminLTE 4 navigation partials and menu config [P01-T02]` |
 | P01-T03 | `bc80eb1` | `feat(ui): add reusable AdminLTE 4 components and dashboard placeholder [P01-T03]` |
+| P02-T01 | `9057fde` | `feat(auth): implement demo authentication and user seeder [P02-T01]` |
 
 ## Known Issues / Blockers
 
@@ -195,7 +213,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P02-T02 — Struktur organisasi.
+P02-T03 — RBAC.
 
 ## Cara Memperbarui File Ini
 
