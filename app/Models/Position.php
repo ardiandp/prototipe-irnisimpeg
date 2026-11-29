@@ -48,4 +48,9 @@ class Position extends Model
     {
         return $this->hasMany(Position::class, 'reports_to_position_id');
     }
+
+    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class);
+    }
 }

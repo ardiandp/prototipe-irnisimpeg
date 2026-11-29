@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P03 — Master Data Pegawai
-- **Current Task:** P03-T01 — Skema dan relasi employee
+- **Current Task:** P03-T02 — Employee CRUD
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 45%
+- **Overall Progress:** 49%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `14749dd` (`P02-T04`)
+- **Last Commit:** `40cfc5c` (`P02-T05`)
 
 ## Keputusan Tetap
 
@@ -29,7 +29,7 @@
 | P00 | Inspeksi Repository dan Fondasi | DONE |
 | P01 | Integrasi Layout AdminLTE 4 | DONE |
 | P02 | Autentikasi, Role, Permission, dan Organisasi | DONE |
-| P03 | Master Data Pegawai | TODO |
+| P03 | Master Data Pegawai | IN_PROGRESS |
 | P04 | Workflow, Approval, Notifikasi, dan Audit | TODO |
 | P05 | Recruitment, Onboarding, Offboarding | TODO |
 | P06 | Attendance, Shift, Leave, dan Overtime | TODO |
@@ -53,11 +53,26 @@
 | P02-T02 | Struktur organisasi | DONE | `migrate`, `db:seed`, `artisan test` (14/14 pass) | `18ee9a8` |
 | P02-T03 | RBAC | DONE | `migrate`, `db:seed`, `artisan test` (17/17 pass) | `451ae88` |
 | P02-T04 | Pembatasan data | DONE | `artisan test` (20/20 pass, 108 assertions) | `14749dd` |
-| P02-T05 | Pengujian RBAC | DONE | `artisan test` (31/31 pass, 183 assertions) | Pending commit |
+| P02-T05 | Pengujian RBAC | DONE | `artisan test` (31/31 pass, 183 assertions) | `40cfc5c` |
+| P03-T01 | Skema dan relasi employee | DONE | `migrate` & `artisan test` (33/33 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P03-T01 — Skema dan relasi employee
+- Status: DONE
+- Tujuan: menyediakan skema profil & informasi kepegawaian, relasi organisasi/atasan, status aktif/nonaktif, factory, dan policy.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000003_create_employees_tables.php` (`employees`, `employee_families`, `employee_educations`, `employee_work_histories`).
+  - Membuat model `Employee` (dengan relasi organisasi, atasan-bawahan, `active`/`inactive` scopes), `EmployeeFamily`, `EmployeeEducation`, `EmployeeWorkHistory`, serta menambahkan relasi balik pada `User`, `Department`, `Branch`, `Position`.
+  - Membuat `database/factories/EmployeeFactory.php` dan `app/Policies/EmployeePolicy.php`.
+  - Menambahkan `tests/Feature/EmployeeSchemaTest.php`.
+- File yang dibuat/diubah: migration employee, 4 model employee, `User.php`, `Department.php`, `Branch.php`, `Position.php`, `EmployeeFactory.php`, `EmployeePolicy.php`, `EmployeeSchemaTest.php`.
+- Test/command: `php.exe artisan migrate --force` & `php.exe artisan test` (unsandboxed) -> `33 passed (199 assertions)` in `8062ms`.
+- Hasil: Skema pegawai, relasi organisasi, status aktif/nonaktif, dan policy berfungsi.
+- Acceptance criteria: Employee profile, employment information, relasi organisasi, dan status aktif/nonaktif tersedia.
+- Commit: Akan di-commit pada langkah ini (`[P03-T01]`).
 
 ### P02-T05 — Pengujian RBAC
 - Status: DONE
@@ -242,6 +257,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P02-T03 | `migrate`, `db:seed`, `artisan test` | PASS (17/17) | 17 tests, 92 assertions (RBAC roles, permissions, 403, menu) |
 | 2026-11-29 | P02-T04 | `php.exe artisan test` | PASS (20/20) | 20 tests, 108 assertions (data scope & DepartmentPolicy) |
 | 2026-11-29 | P02-T05 | `php.exe artisan test` | PASS (31/31) | 31 tests, 183 assertions (matriks RBAC 8 role & isolasi lintas dept/pegawai) |
+| 2026-11-29 | P03-T01 | `migrate` & `artisan test` | PASS (33/33) | 33 tests, 199 assertions (skema, relasi, factory, EmployeePolicy) |
 
 ## Commit Log
 
@@ -257,6 +273,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P02-T02 | `18ee9a8` | `feat(org): implement organization structure, hierarchy, and seeder [P02-T02]` |
 | P02-T03 | `451ae88` | `feat(rbac): implement roles, permissions, middleware, and menu filtering [P02-T03]` |
 | P02-T04 | `14749dd` | `feat(rbac): add DataScopeService and DepartmentPolicy [P02-T04]` |
+| P02-T05 | `40cfc5c` | `test(rbac): add 8-role RBAC matrix and cross-scope tests [P02-T05]` |
 
 ## Known Issues / Blockers
 
@@ -264,7 +281,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P03-T01 — Skema dan relasi employee.
+P03-T02 — Employee CRUD.
 
 ## Cara Memperbarui File Ini
 
