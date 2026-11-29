@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
+use App\Http\Controllers\Onboarding\OnboardingController;
 use App\Http\Controllers\Recruitment\CandidateController;
 use App\Http\Controllers\Recruitment\CandidateInterviewController;
 use App\Http\Controllers\Recruitment\RecruitmentController;
@@ -60,6 +61,19 @@ Route::middleware('auth')->group(function () {
             Route::patch('/interviews/{interview}/evaluate', [CandidateInterviewController::class, 'evaluate'])->name('interviews.evaluate');
             Route::get('/candidates/{candidate}/hire', [CandidateController::class, 'hireForm'])->name('candidates.hire-form');
             Route::post('/candidates/{candidate}/hire', [CandidateController::class, 'hire'])->name('candidates.hire');
+        });
+    });
+
+    Route::prefix('onboarding')->name('onboarding.')->group(function () {
+        Route::middleware('permission:onboarding.view')->group(function () {
+            Route::get('/', [OnboardingController::class, 'index'])->name('index');
+            Route::get('/{checklist}', [OnboardingController::class, 'show'])->name('show');
+        });
+
+        Route::middleware('permission:onboarding.manage')->group(function () {
+            Route::post('/', [OnboardingController::class, 'store'])->name('store');
+            Route::post('/{checklist}/tasks', [OnboardingController::class, 'storeTask'])->name('tasks.store');
+            Route::patch('/tasks/{task}/status', [OnboardingController::class, 'updateTaskStatus'])->name('tasks.status');
         });
     });
 

@@ -111,6 +111,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeChangeLog::class)->orderByDesc('created_at')->orderByDesc('id');
     }
 
+    public function onboardingChecklists(): HasMany
+    {
+        return $this->hasMany(OnboardingChecklist::class)->orderByDesc('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

@@ -66,11 +66,41 @@
 | P05-T01 | Manpower request dan vacancy | DONE | `migrate` & `artisan test` (51/51 pass) | `2c92abb` |
 | P05-T02 | Candidate management dan pipeline | DONE | `migrate` & `artisan test` (54/54 pass) | `8f466d8` |
 | P05-T03 | Interview/evaluation notes | DONE | `migrate` & `artisan test` (56/56 pass) | `2c078b1` |
-| P05-T04 | Candidate hired menjadi employee | DONE | `migrate` & `artisan test` (57/57 pass) | `0168c70` |
+| P05-T04 | Candidate hired menjadi employee | DONE | `migrate` & `artisan test` (57/57 pass) | `10c19a0` |
+| P05-T05 | Onboarding checklist | DONE | `migrate` & `artisan test` (60/60 pass) | `24784f7` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P05-T05 — Onboarding checklist
+- Status: DONE
+- Tujuan: Menyediakan manajemen program onboarding untuk pegawai baru, template checklist otomatis (administrasi HR, fasilitas IT, sistem/akses, sosialisasi tim, pelatihan kerja), penugasan task per PIC, tracking progress persentase, dan update status bertahap.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000012_create_onboarding_tables.php` (`onboarding_checklists` dan `onboarding_tasks`).
+  - Membuat model `OnboardingChecklist` (dengan helper `progressPercentage()`) dan `OnboardingTask` (dengan konstanta `CATEGORIES`).
+  - Menghubungkan relasi `Employee::onboardingChecklists()`, `OnboardingChecklist::tasks()`, serta user assignment `assignedUser` / `completedByUser`.
+  - Membuat Form Request `StoreOnboardingChecklistRequest`, `StoreOnboardingTaskRequest`, dan `UpdateOnboardingTaskStatusRequest` dengan permission `onboarding.manage`.
+  - Membuat controller `App\Http\Controllers\Onboarding\OnboardingController` yang mendukung pembuatan checklist (dengan opsi generate 6 task template standar), penambahan custom task, dan update status (otomatis menyelesaikan checklist saat seluruh task tuntas) serta audit log (`onboarding.checklist_created`, `onboarding.task_added`, `onboarding.task_status_updated`).
+  - Merancang UI AdminLTE 4 di `resources/views/onboarding/index.blade.php` (daftar program onboarding dengan progress bar) dan `resources/views/onboarding/show.blade.php` (detail rincian tugas per kategori beserta aksi tanda selesai cepat).
+  - Menambahkan pengujian komprehensif di `tests/Feature/OnboardingTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000012_create_onboarding_tables.php`
+  - `app/Models/OnboardingChecklist.php`
+  - `app/Models/OnboardingTask.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Onboarding/StoreOnboardingChecklistRequest.php`
+  - `app/Http/Requests/Onboarding/StoreOnboardingTaskRequest.php`
+  - `app/Http/Requests/Onboarding/UpdateOnboardingTaskStatusRequest.php`
+  - `app/Http/Controllers/Onboarding/OnboardingController.php`
+  - `resources/views/onboarding/index.blade.php`
+  - `resources/views/onboarding/show.blade.php`
+  - `routes/web.php`
+  - `tests/Feature/OnboardingTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=OnboardingTest` (3/3 passed) & `artisan test` (60/60 passed, 361 assertions) in 8969ms.
+- Hasil: Program onboarding pegawai dapat dibuat manual atau berbasis template, task dapat dipantau dan ditandai selesai/pending, dan RBAC berjalan tepat.
+- Acceptance criteria: Fitur onboarding checklist dan penugasan task berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P05-T05]`).
 
 ### P05-T04 — Candidate hired menjadi employee
 - Status: DONE
