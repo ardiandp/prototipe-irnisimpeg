@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P07 — Performance, Training, Career, Organization
-- **Current Task:** P07-T01 — Periode dan indikator kinerja
+- **Current Task:** P07-T02 — Self assessment dan penilaian atasan
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 88%
-- **Last Updated:** 2026-11-29
-- **Last Commit:** `94c541b` (`P07-T01`)
+- **Overall Progress:** 90%
+- **Last Updated:** 2026-11-30
+- **Last Commit:** `33e4d7c` (`P07-T02`)
 
 ## Keputusan Tetap
 
@@ -77,11 +77,52 @@
 | P06-T06 | Leave request dan approval | DONE | `migrate` & `artisan test` (77/77 pass) | `fd31ed5` |
 | P06-T07 | Overtime request, approval, dan rekap | DONE | `migrate` & `artisan test` (78/78 pass) | `f40c7aa` |
 | P06-T08 | Seeder 2–3 bulan transaksi waktu | DONE | `db:seed` & `artisan test` (80/80 pass) | `9c862a0` |
-| P07-T01 | Periode dan indikator kinerja | DONE | `migrate`, `db:seed`, `artisan test` (87/87 pass) | `94c541b` |
+| P07-T01 | Periode dan indikator kinerja | DONE | `migrate`, `db:seed`, `artisan test` (87/87 pass) | `3d1d1ea` |
+| P07-T02 | Self assessment dan penilaian atasan | DONE | `migrate`, `db:seed`, `artisan test` (93/93 pass) | `33e4d7c` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P07-T02 — Self assessment dan penilaian atasan
+- Status: DONE
+- Tujuan: Menyediakan lembar penilaian kinerja pegawai (performance appraisal), pengisian evaluasi mandiri (self-assessment), penilaian oleh atasan langsung (manager review), kalkulasi skor akhir tertimbang (skala 0 - 100), penentuan grade performa (A/B/C/D), serta fasilitas generate appraisal massal per periode untuk 50–100 data demo.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000022_create_performance_appraisals_tables.php` untuk tabel `performance_appraisals` dan `performance_appraisal_items`.
+  - Membuat model `PerformanceAppraisal` (dengan helper kalkulasi otomatis `recalculateScores()` dan konstanta status `draft`, `self_review`, `manager_review`, `completed` serta grade `A`, `B`, `C`, `D`) dan `PerformanceAppraisalItem`.
+  - Menghubungkan relasi `Employee::performanceAppraisals()`, `Employee::evaluationsGiven()`, dan `PerformancePeriod::appraisals()`.
+  - Membuat Form Request `SubmitSelfAssessmentRequest`, `SubmitManagerEvaluationRequest`, dan `GenerateAppraisalsBatchRequest`.
+  - Membuat controller `App\Http\Controllers\Performance\PerformanceAppraisalController`:
+    - `index`: Menyajikan rekapitulasi penilaian dengan 4 kartu metrik counter, filter periode, departemen, status, grade, dan pencarian nama/NIP pegawai.
+    - `show`: Menyajikan lembar evaluasi lengkap dengan kartu profil pegawai, skor hasil akhir, tabel rincian indikator KPI, formulir self-assessment, dan formulir evaluasi atasan.
+    - `submitSelfAssessment`: Menyimpan capaian realisasi, nilai mandiri (1-5), catatan bukti, ringkasan diri, dan audit log `performance.self_assessment_submitted`.
+    - `submitManagerEvaluation`: Menyimpan nilai atasan (1-5), ulasan kelebihan (strengths), area perbaikan (improvements), ringkasan ulasan, kalkulasi skor akhir, penentuan grade, dan audit log `performance.manager_evaluation_submitted`.
+    - `generateBatch`: Menghasilkan lembar evaluasi massal beserta item KPI untuk seluruh pegawai aktif di periode evaluasi tertentu dengan audit log `performance.appraisals_batch_generated`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/performance/appraisals/index.blade.php` dan `resources/views/performance/appraisals/show.blade.php`.
+  - Mendaftarkan rute `/performance/appraisals/*` pada `routes/web.php` dan memperbarui menu navigasi `config/simpeg_menu.php`.
+  - Membuat seeder `database/seeders/PerformanceAppraisalSeeder.php` yang menghasilkan 65 catatan evaluasi kinerja realistis (40 completed, 10 manager_review, 5 self_review, 10 draft) lintas 8 departemen, memenuhi kriteria demo PRD (50–100 catatan penilaian kinerja).
+  - Menambahkan pengujian komprehensif di `tests/Feature/PerformanceAppraisalTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000022_create_performance_appraisals_tables.php`
+  - `app/Models/PerformanceAppraisal.php`
+  - `app/Models/PerformanceAppraisalItem.php`
+  - `app/Models/PerformancePeriod.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Performance/SubmitSelfAssessmentRequest.php`
+  - `app/Http/Requests/Performance/SubmitManagerEvaluationRequest.php`
+  - `app/Http/Requests/Performance/GenerateAppraisalsBatchRequest.php`
+  - `app/Http/Controllers/Performance/PerformanceAppraisalController.php`
+  - `database/seeders/PerformanceAppraisalSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `resources/views/performance/appraisals/index.blade.php`
+  - `resources/views/performance/appraisals/show.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/PerformanceAppraisalTest.php`
+- Test/command: `artisan migrate --force`, `artisan db:seed --class=PerformanceAppraisalSeeder`, `artisan test --filter=PerformanceAppraisalTest` (6/6 passed, 26 assertions) & `artisan test` (93/93 passed, 530 assertions) in 42733ms.
+- Hasil: Alur evaluasi mandiri pegawai dan penilaian atasan berfungsi mulus, kalkulasi skor tertimbang dan grade otomatis akurat, 65 catatan penilaian demo terisi konsisten, dan seluruh tes lulus.
+- Acceptance criteria: Seluruh fitur self-assessment dan penilaian atasan berfungsi 100%.
+- Commit: `33e4d7c` (`[P07-T02]`).
 
 ### P07-T01 — Periode dan indikator kinerja
 - Status: DONE

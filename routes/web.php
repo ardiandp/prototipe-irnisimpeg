@@ -18,6 +18,7 @@ use App\Http\Controllers\Leave\LeaveRequestController;
 use App\Http\Controllers\Leave\LeaveTypeController;
 use App\Http\Controllers\Offboarding\OffboardingController;
 use App\Http\Controllers\Onboarding\OnboardingController;
+use App\Http\Controllers\Performance\PerformanceAppraisalController;
 use App\Http\Controllers\Performance\PerformancePeriodController;
 use App\Http\Controllers\Recruitment\CandidateController;
 use App\Http\Controllers\Recruitment\CandidateInterviewController;
@@ -151,6 +152,10 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:performance.view')->group(function () {
             Route::get('/', fn () => redirect()->route('performance.periods.index'))->name('index');
             Route::get('/periods', [PerformancePeriodController::class, 'index'])->name('periods.index');
+            Route::get('/appraisals', [PerformanceAppraisalController::class, 'index'])->name('appraisals.index');
+            Route::get('/appraisals/{appraisal}', [PerformanceAppraisalController::class, 'show'])->name('appraisals.show');
+            Route::post('/appraisals/{appraisal}/self-assessment', [PerformanceAppraisalController::class, 'submitSelfAssessment'])->name('appraisals.self_assessment');
+            Route::post('/appraisals/{appraisal}/manager-evaluation', [PerformanceAppraisalController::class, 'submitManagerEvaluation'])->name('appraisals.manager_evaluation');
         });
 
         Route::middleware('permission:performance.manage')->group(function () {
@@ -159,6 +164,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/periods/{period}/indicators', [PerformancePeriodController::class, 'assignIndicators'])->name('periods.assign_indicators');
             Route::post('/indicators', [PerformancePeriodController::class, 'storeIndicator'])->name('indicators.store');
             Route::patch('/indicators/{indicator}/toggle', [PerformancePeriodController::class, 'toggleIndicatorStatus'])->name('indicators.toggle');
+            Route::post('/appraisals/generate-batch', [PerformanceAppraisalController::class, 'generateBatch'])->name('appraisals.generate_batch');
         });
     });
 

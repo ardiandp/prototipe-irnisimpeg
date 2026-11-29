@@ -121,7 +121,7 @@ return [
         'permission' => 'performance.view',
         'children' => [
             ['label' => 'Periode & Indikator KPI', 'route' => 'performance.periods.index', 'active' => ['performance/periods*', 'performance']],
-            ['label' => 'Penilaian Kinerja', 'route' => 'performance.periods.index', 'active' => ['performance/appraisals*']],
+            ['label' => 'Penilaian Kinerja', 'route' => 'performance.appraisals.index', 'active' => ['performance/appraisals*']],
         ],
     ],
     [

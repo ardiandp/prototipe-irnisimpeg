@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             EmployeeSeeder::class,
             TimeTransactionSeeder::class,
             PerformancePeriodSeeder::class,
+            PerformanceAppraisalSeeder::class,
         ]);
     }
 }

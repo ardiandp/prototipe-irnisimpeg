@@ -47,6 +47,11 @@ class PerformancePeriod extends Model
         'quarterly' => 'Triwulanan',
     ];
 
+    public function appraisals(): HasMany
+    {
+        return $this->hasMany(PerformanceAppraisal::class);
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');

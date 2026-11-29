@@ -146,6 +146,16 @@ class Employee extends Model
         return $this->hasMany(OvertimeRequest::class)->orderByDesc('id');
     }
 
+    public function performanceAppraisals(): HasMany
+    {
+        return $this->hasMany(PerformanceAppraisal::class)->orderByDesc('id');
+    }
+
+    public function evaluationsGiven(): HasMany
+    {
+        return $this->hasMany(PerformanceAppraisal::class, 'evaluator_employee_id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
