@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P01 — Integrasi Layout AdminLTE 4
-- **Current Task:** P01-T01 — Layout utama
+- **Current Task:** P01-T02 — Komponen navigasi
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 12%
+- **Overall Progress:** 16%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `804c800` (`P00-T02`)
+- **Last Commit:** `d52aa69` (`P00-T03`)
 
 ## Keputusan Tetap
 
@@ -27,7 +27,7 @@
 | Fase | Nama | Status |
 |---|---|---|
 | P00 | Inspeksi Repository dan Fondasi | DONE |
-| P01 | Integrasi Layout AdminLTE 4 | TODO |
+| P01 | Integrasi Layout AdminLTE 4 | IN_PROGRESS |
 | P02 | Autentikasi, Role, Permission, dan Organisasi | TODO |
 | P03 | Master Data Pegawai | TODO |
 | P04 | Workflow, Approval, Notifikasi, dan Audit | TODO |
@@ -45,11 +45,27 @@
 |---|---|---|---|---|
 | P00-T01 | Audit kondisi proyek | DONE | Audit CLI/file selesai | `aab49a3` |
 | P00-T02 | Audit AdminLTE 4 existing | DONE | Inspeksi `public/theme/adminlte` selesai | `804c800` |
-| P00-T03 | Baseline aplikasi dan database | DONE | `migrate:status` & `artisan test` (2/2 pass) | Pending commit |
+| P00-T03 | Baseline aplikasi dan database | DONE | `migrate:status` & `artisan test` (2/2 pass) | `d52aa69` |
+| P01-T01 | Layout utama | DONE | `artisan test` (3/3 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P01-T01 — Layout utama
+- Status: DONE
+- Tujuan: membuat Blade master layout terintegrasi dengan AdminLTE 4.10.1 dari `public/theme/adminlte/dist/`.
+- Implementasi:
+  - Membuat partial aset bersama `resources/views/layouts/partials/head-assets.blade.php` dan `body-scripts.blade.php` (memanggil `asset('theme/adminlte/dist/css/adminlte.min.css')` dan `asset('theme/adminlte/dist/js/adminlte.min.js')` tanpa duplikasi asset).
+  - Membuat master layout utama `resources/views/layouts/app.blade.php` (`app-wrapper`, slot `navbar`, `sidebar`, `page_header`, `flash`, `content`, `footer`, dan inisialisasi OverlayScrollbars).
+  - Membuat master layout auth `resources/views/layouts/auth.blade.php` (`login-page bg-body-secondary`).
+  - Memperbarui `resources/views/welcome.blade.php` agar menggunakan `@extends('layouts.app')`.
+  - Menambahkan `tests/Feature/LayoutTest.php` untuk memverifikasi halaman utama menggunakan layout AdminLTE 4 dan file asset lokal tersedia.
+- File yang dibuat/diubah: `resources/views/layouts/app.blade.php`, `resources/views/layouts/auth.blade.php`, `resources/views/layouts/partials/head-assets.blade.php`, `resources/views/layouts/partials/body-scripts.blade.php`, `resources/views/welcome.blade.php`, `tests/Feature/LayoutTest.php`.
+- Test/command: `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `3 passed (8 assertions)` in `696ms`.
+- Hasil: Master layout AdminLTE 4 berjalan dan terverifikasi.
+- Acceptance criteria: Master layout Blade menggunakan asset AdminLTE 4 existing tanpa menggandakan file asset.
+- Commit: Akan di-commit pada langkah ini (`[P01-T01]`).
 
 ### P00-T03 — Baseline aplikasi dan database
 - Status: DONE
@@ -110,6 +126,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 |---|---|---|---|---|
 | 2026-11-29 | P00-T03 | `php.exe artisan migrate:status` | PASS | 3 migrasi bawaan berstatus `Ran` |
 | 2026-11-29 | P00-T03 | `php.exe artisan test` | PASS (2/2) | 2 tests, 2 assertions (unsandboxed karena `is_readable` di sandbox Windows) |
+| 2026-11-29 | P01-T01 | `php.exe artisan test` | PASS (3/3) | 3 tests, 8 assertions (`ExampleTest` + `LayoutTest`) |
 
 ## Commit Log
 
@@ -117,6 +134,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 |---|---|---|
 | P00-T01 | `aab49a3` | `chore(audit): record initial project audit [P00-T01]` |
 | P00-T02 | `804c800` | `docs(audit): record AdminLTE 4 asset audit [P00-T02]` |
+| P00-T03 | `d52aa69` | `docs(baseline): verify baseline migrations and tests [P00-T03]` |
 
 ## Known Issues / Blockers
 
@@ -124,7 +142,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P01-T01 — Layout utama.
+P01-T02 — Komponen navigasi.
 
 ## Cara Memperbarui File Ini
 
