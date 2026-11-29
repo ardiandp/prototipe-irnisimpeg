@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P00 — Inspeksi Repository dan Fondasi
-- **Current Task:** P00-T02 — Audit AdminLTE 4 existing
+- **Current Phase:** P01 — Integrasi Layout AdminLTE 4
+- **Current Task:** P01-T01 — Layout utama
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 8%
+- **Overall Progress:** 12%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `aab49a3` (`P00-T01`)
+- **Last Commit:** `804c800` (`P00-T02`)
 
 ## Keputusan Tetap
 
@@ -26,7 +26,7 @@
 
 | Fase | Nama | Status |
 |---|---|---|
-| P00 | Inspeksi Repository dan Fondasi | IN_PROGRESS |
+| P00 | Inspeksi Repository dan Fondasi | DONE |
 | P01 | Integrasi Layout AdminLTE 4 | TODO |
 | P02 | Autentikasi, Role, Permission, dan Organisasi | TODO |
 | P03 | Master Data Pegawai | TODO |
@@ -44,12 +44,27 @@
 | Task ID | Deskripsi | Status | Test | Commit |
 |---|---|---|---|---|
 | P00-T01 | Audit kondisi proyek | DONE | Audit CLI/file selesai | `aab49a3` |
-| P00-T02 | Audit AdminLTE 4 existing | DONE | Inspeksi `public/theme/adminlte` selesai | Pending commit |
-| P00-T03 | Baseline aplikasi dan database | TODO | Belum dijalankan | — |
+| P00-T02 | Audit AdminLTE 4 existing | DONE | Inspeksi `public/theme/adminlte` selesai | `804c800` |
+| P00-T03 | Baseline aplikasi dan database | DONE | `migrate:status` & `artisan test` (2/2 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P00-T03 — Baseline aplikasi dan database
+- Status: DONE
+- Tujuan: memastikan aplikasi baseline dan SQLite berjalan serta menjalankan test bawaan.
+- Implementasi:
+  - Status migrasi SQLite (`database/database.sqlite`) diperiksa via `artisan migrate:status`: 3 migrasi bawaan (`users`, `cache`, `jobs`) sudah berstatus `Ran` (Batch 1).
+  - Baseline PHPUnit test suite (`tests/Unit/ExampleTest.php` dan `tests/Feature/ExampleTest.php`, menggunakan SQLite `:memory:` sesuai `phpunit.xml`) berjalan dan lulus (`2 passed, 2 assertions`).
+  - Catatan environment: di dalam sandbox Windows, `is_readable()` PHP mengembalikan `false` sehingga `artisan test` gagal membuka `vendor/autoload.php`; di luar sandbox (`BypassSandbox: true`) seluruh test berjalan normal.
+- File yang diperiksa: `phpunit.xml`, `database/database.sqlite`.
+- Test/command:
+  - `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan migrate:status` -> 3 migrations `Ran`
+  - `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `2 passed (2 assertions)` in `7717ms`
+- Hasil: Baseline aplikasi, database SQLite, dan test suite bawaan berfungsi tanpa kegagalan.
+- Acceptance criteria: Baseline dapat dijalankan dan catatan environment terdokumentasi.
+- Commit: Akan di-commit pada langkah ini (`[P00-T03]`).
 
 ### P00-T02 — Audit AdminLTE 4 existing
 - Status: DONE
@@ -93,13 +108,15 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 | Tanggal | Task | Command | Hasil | Catatan |
 |---|---|---|---|---|
-| — | — | — | Belum ada test | — |
+| 2026-11-29 | P00-T03 | `php.exe artisan migrate:status` | PASS | 3 migrasi bawaan berstatus `Ran` |
+| 2026-11-29 | P00-T03 | `php.exe artisan test` | PASS (2/2) | 2 tests, 2 assertions (unsandboxed karena `is_readable` di sandbox Windows) |
 
 ## Commit Log
 
 | Task ID | Commit Hash | Commit Message |
 |---|---|---|
 | P00-T01 | `aab49a3` | `chore(audit): record initial project audit [P00-T01]` |
+| P00-T02 | `804c800` | `docs(audit): record AdminLTE 4 asset audit [P00-T02]` |
 
 ## Known Issues / Blockers
 
@@ -107,7 +124,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P00-T03 — Baseline aplikasi dan database.
+P01-T01 — Layout utama.
 
 ## Cara Memperbarui File Ini
 
