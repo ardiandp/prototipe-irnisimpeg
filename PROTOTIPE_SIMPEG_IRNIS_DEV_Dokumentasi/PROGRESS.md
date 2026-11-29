@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P03 — Master Data Pegawai
-- **Current Task:** P03-T03 — Detail bertab
+- **Current Task:** P03-T04 — Riwayat perubahan
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 53%
+- **Overall Progress:** 57%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `e43fe4c` (`P03-T01`)
+- **Last Commit:** `110ad36` (`P03-T02`)
 
 ## Keputusan Tetap
 
@@ -55,11 +55,25 @@
 | P02-T04 | Pembatasan data | DONE | `artisan test` (20/20 pass, 108 assertions) | `14749dd` |
 | P02-T05 | Pengujian RBAC | DONE | `artisan test` (31/31 pass, 183 assertions) | `40cfc5c` |
 | P03-T01 | Skema dan relasi employee | DONE | `migrate` & `artisan test` (33/33 pass) | `e43fe4c` |
-| P03-T02 | Employee CRUD | DONE | `artisan test` (36/36 pass, 223 assertions) | Pending commit |
+| P03-T02 | Employee CRUD | DONE | `artisan test` (36/36 pass, 223 assertions) | `110ad36` |
+| P03-T03 | Detail bertab | DONE | `artisan test` (39/39 pass, 241 assertions) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P03-T03 — Detail bertab
+- Status: DONE
+- Tujuan: menyediakan halaman detail pegawai bertab (Personal, Employment, Family, Education, Work History, Documents, Attendance & Leave Summary) beserta penambahan sub-data.
+- Implementasi:
+  - Memperbarui `resources/views/employees/show.blade.php` dengan 7 tab Bootstrap 5 / AdminLTE 4 (`Personal`, `Employment`, `Family`, `Education`, `Work History`, `Documents`, `Attendance & Leave`).
+  - Membuat `app/Http/Controllers/EmployeeProfileController.php` (`storeFamily`, `storeEducation`, `storeWorkHistory`) dan mendaftarkan route di `routes/web.php` (`permission:employee.manage`).
+  - Menambahkan `tests/Feature/EmployeeDetailTabsTest.php`.
+- File yang dibuat/diubah: `EmployeeProfileController.php`, `resources/views/employees/show.blade.php`, `routes/web.php`, `EmployeeDetailTabsTest.php`.
+- Test/command: `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `39 passed (241 assertions)` in `8498ms`.
+- Hasil: Seluruh 7 tab detail pegawai dan penambahan sub-data berfungsi serta terlindungi RBAC.
+- Acceptance criteria: Personal, Employment, Family, Education, Work history, Documents, dan Attendance/leave summary tersedia.
+- Commit: Akan di-commit pada langkah ini (`[P03-T03]`).
 
 ### P03-T02 — Employee CRUD
 - Status: DONE
@@ -274,6 +288,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P02-T05 | `php.exe artisan test` | PASS (31/31) | 31 tests, 183 assertions (matriks RBAC 8 role & isolasi lintas dept/pegawai) |
 | 2026-11-29 | P03-T01 | `migrate` & `artisan test` | PASS (33/33) | 33 tests, 199 assertions (skema, relasi, factory, EmployeePolicy) |
 | 2026-11-29 | P03-T02 | `php.exe artisan test` | PASS (36/36) | 36 tests, 223 assertions (Employee CRUD, filter, validasi, RBAC/scope) |
+| 2026-11-29 | P03-T03 | `php.exe artisan test` | PASS (39/39) | 39 tests, 241 assertions (detail pegawai 7 tab & sub-data) |
 
 ## Commit Log
 
@@ -291,6 +306,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P02-T04 | `14749dd` | `feat(rbac): add DataScopeService and DepartmentPolicy [P02-T04]` |
 | P02-T05 | `40cfc5c` | `test(rbac): add 8-role RBAC matrix and cross-scope tests [P02-T05]` |
 | P03-T01 | `e43fe4c` | `feat(employee): create employee schema, models, factory, and policy [P03-T01]` |
+| P03-T02 | `110ad36` | `feat(employee): implement employee CRUD, search, filter, and RBAC [P03-T02]` |
 
 ## Known Issues / Blockers
 
@@ -298,7 +314,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P03-T03 — Detail bertab.
+P03-T04 — Riwayat perubahan.
 
 ## Cara Memperbarui File Ini
 

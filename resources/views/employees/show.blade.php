@@ -9,40 +9,270 @@
   />
 @endsection
 
-@section('content')
-  <x-card title="{{ $employee->full_name }} ({{ $employee->employee_number }})">
-    <x-slot:actions>
-      <x-status-badge :status="$employee->is_active ? 'active' : 'inactive'" class="me-2" />
-      @can('update', $employee)
-        <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-primary">
-          <i class="bi bi-pencil me-1"></i> Edit
-        </a>
-      @endcan
-    </x-slot:actions>
+@php
+  $activeTab = request()->query('tab', 'personal');
+@endphp
 
-    <div class="row">
-      <div class="col-md-6">
-        <h6>Informasi Personal</h6>
-        <table class="table table-sm table-borderless">
-          <tr><th class="w-40 text-muted">Email</th><td>{{ $employee->email }}</td></tr>
-          <tr><th class="text-muted">Telepon</th><td>{{ $employee->phone ?? '-' }}</td></tr>
-          <tr><th class="text-muted">Tempat, Tgl Lahir</th><td>{{ $employee->birth_place ?? '-' }}, {{ $employee->birth_date?->format('d M Y') ?? '-' }}</td></tr>
-          <tr><th class="text-muted">Jenis Kelamin</th><td>{{ $employee->gender === 'male' ? 'Laki-laki' : ($employee->gender === 'female' ? 'Perempuan' : '-') }}</td></tr>
-          <tr><th class="text-muted">Alamat</th><td>{{ $employee->address ?? '-' }}</td></tr>
-        </table>
+@section('content')
+  <div class="card card-primary card-outline mb-3">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h4 class="mb-1">{{ $employee->full_name }}</h4>
+        <div class="text-muted small">
+          <code>{{ $employee->employee_number }}</code>
+          &middot; {{ $employee->position?->title ?? '-' }}
+          &middot; {{ $employee->department?->name ?? '-' }}
+          &middot; {{ $employee->branch?->name ?? '-' }}
+        </div>
       </div>
-      <div class="col-md-6">
-        <h6>Informasi Kepegawaian</h6>
-        <table class="table table-sm table-borderless">
-          <tr><th class="w-40 text-muted">Cabang</th><td>{{ $employee->branch?->name ?? '-' }}</td></tr>
-          <tr><th class="text-muted">Departemen</th><td>{{ $employee->department?->name ?? '-' }}</td></tr>
-          <tr><th class="text-muted">Jabatan</th><td>{{ $employee->position?->title ?? '-' }}</td></tr>
-          <tr><th class="text-muted">Grade</th><td>{{ $employee->jobGrade?->code ?? '-' }} {{ $employee->jobGrade?->name ? '- ' . $employee->jobGrade->name : '' }}</td></tr>
-          <tr><th class="text-muted">Atasan Langsung</th><td>{{ $employee->manager?->full_name ?? '-' }}</td></tr>
-          <tr><th class="text-muted">Tipe / Status</th><td>{{ ucfirst($employee->employment_type) }} / {{ ucfirst($employee->employment_status) }}</td></tr>
-          <tr><th class="text-muted">Tanggal Masuk</th><td>{{ $employee->join_date?->format('d M Y') ?? '-' }}</td></tr>
-        </table>
+      <div class="d-flex align-items-center gap-2">
+        <x-status-badge :status="$employee->is_active ? 'active' : 'inactive'" />
+        @can('update', $employee)
+          <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-pencil me-1"></i> Edit Pegawai
+          </a>
+        @endcan
       </div>
     </div>
-  </x-card>
+  </div>
+
+  <div class="card card-primary card-outline card-outline-tabs">
+    <div class="card-header p-0 border-bottom-0">
+      <ul class="nav nav-tabs" id="employee-detail-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'personal' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-personal" type="button" role="tab">
+            Personal
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'employment' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-employment" type="button" role="tab">
+            Employment
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'family' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-family" type="button" role="tab">
+            Family ({{ $employee->families->count() }})
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'education' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-education" type="button" role="tab">
+            Education ({{ $employee->educations->count() }})
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'work-history' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-work-history" type="button" role="tab">
+            Work History ({{ $employee->workHistories->count() }})
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'documents' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-documents" type="button" role="tab">
+            Documents
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'attendance' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-attendance" type="button" role="tab">
+            Attendance &amp; Leave
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card-body">
+      <div class="tab-content" id="employee-detail-tabs-content">
+        {{-- Tab 1: Personal --}}
+        <div class="tab-pane fade {{ $activeTab === 'personal' ? 'show active' : '' }}" id="tab-personal" role="tabpanel">
+          <div class="row">
+            <div class="col-md-6">
+              <table class="table table-sm table-borderless">
+                <tr><th class="w-40 text-muted">Email</th><td>{{ $employee->email }}</td></tr>
+                <tr><th class="text-muted">Telepon</th><td>{{ $employee->phone ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Tempat, Tgl Lahir</th><td>{{ $employee->birth_place ?? '-' }}, {{ $employee->birth_date?->format('d M Y') ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Jenis Kelamin</th><td>{{ $employee->gender === 'male' ? 'Laki-laki' : ($employee->gender === 'female' ? 'Perempuan' : '-') }}</td></tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <table class="table table-sm table-borderless">
+                <tr><th class="w-40 text-muted">Status Pernikahan</th><td>{{ $employee->marital_status ? ucfirst($employee->marital_status) : '-' }}</td></tr>
+                <tr><th class="text-muted">No. KTP (Sintetis)</th><td>{{ $employee->national_id ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Alamat</th><td>{{ $employee->address ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Kontak Darurat</th><td>{{ $employee->emergency_contact_name ?? '-' }} ({{ $employee->emergency_contact_phone ?? '-' }})</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {{-- Tab 2: Employment --}}
+        <div class="tab-pane fade {{ $activeTab === 'employment' ? 'show active' : '' }}" id="tab-employment" role="tabpanel">
+          <div class="row">
+            <div class="col-md-6">
+              <table class="table table-sm table-borderless">
+                <tr><th class="w-40 text-muted">Perusahaan</th><td>{{ $employee->company?->name ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Cabang / Lokasi</th><td>{{ $employee->branch?->name ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Departemen</th><td>{{ $employee->department?->name ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Jabatan</th><td>{{ $employee->position?->title ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Grade / Level</th><td>{{ $employee->jobGrade?->code ?? '-' }} {{ $employee->jobGrade?->name ? '- ' . $employee->jobGrade->name : '' }}</td></tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <table class="table table-sm table-borderless">
+                <tr><th class="w-40 text-muted">Atasan Langsung</th><td>{{ $employee->manager?->full_name ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Tipe Kerja</th><td>{{ ucfirst($employee->employment_type) }}</td></tr>
+                <tr><th class="text-muted">Status Kepegawaian</th><td>{{ ucfirst($employee->employment_status) }}</td></tr>
+                <tr><th class="text-muted">Tanggal Bergabung</th><td>{{ $employee->join_date?->format('d M Y') ?? '-' }}</td></tr>
+                <tr><th class="text-muted">Akhir Kontrak / Berhenti</th><td>{{ $employee->contract_end_date?->format('d M Y') ?? ($employee->end_date?->format('d M Y') ?? '-') }}</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {{-- Tab 3: Family --}}
+        <div class="tab-pane fade {{ $activeTab === 'family' ? 'show active' : '' }}" id="tab-family" role="tabpanel">
+          <x-table>
+            <x-slot:head>
+              <tr>
+                <th>Nama</th>
+                <th>Hubungan</th>
+                <th>Tanggal Lahir</th>
+                <th>Telepon</th>
+                <th>Tanggungan</th>
+              </tr>
+            </x-slot:head>
+            @forelse ($employee->families as $family)
+              <tr>
+                <td>{{ $family->name }}</td>
+                <td>{{ ucfirst($family->relationship) }}</td>
+                <td>{{ $family->birth_date?->format('d M Y') ?? '-' }}</td>
+                <td>{{ $family->phone ?? '-' }}</td>
+                <td><x-status-badge :status="$family->is_dependent ? 'active' : 'inactive'" :label="$family->is_dependent ? 'Ya' : 'Tidak'" /></td>
+              </tr>
+            @empty
+              <tr><td colspan="5" class="text-center text-muted py-3">Belum ada data keluarga.</td></tr>
+            @endforelse
+          </x-table>
+
+          @can('update', $employee)
+            <form method="POST" action="{{ route('employees.families.store', $employee) }}" class="row g-2 mt-3 border-top pt-3">
+              @csrf
+              <div class="col-md-3"><input type="text" name="name" class="form-control form-control-sm" placeholder="Nama anggota keluarga" required /></div>
+              <div class="col-md-2">
+                <select name="relationship" class="form-select form-select-sm" required>
+                  <option value="spouse">Pasangan</option>
+                  <option value="child">Anak</option>
+                  <option value="parent">Orang Tua</option>
+                </select>
+              </div>
+              <div class="col-md-2"><input type="date" name="birth_date" class="form-control form-control-sm" /></div>
+              <div class="col-md-2"><input type="text" name="phone" class="form-control form-control-sm" placeholder="Telepon" /></div>
+              <div class="col-md-3 d-flex align-items-center gap-2">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" name="is_dependent" value="1" id="famDepCheck" />
+                  <label class="form-check-label small" for="famDepCheck">Tanggungan</label>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary ms-auto">Tambah</button>
+              </div>
+            </form>
+          @endcan
+        </div>
+
+        {{-- Tab 4: Education --}}
+        <div class="tab-pane fade {{ $activeTab === 'education' ? 'show active' : '' }}" id="tab-education" role="tabpanel">
+          <x-table>
+            <x-slot:head>
+              <tr>
+                <th>Jenjang</th>
+                <th>Institusi</th>
+                <th>Jurusan</th>
+                <th>Tahun Lulus</th>
+              </tr>
+            </x-slot:head>
+            @forelse ($employee->educations as $education)
+              <tr>
+                <td><span class="badge text-bg-info">{{ $education->level }}</span></td>
+                <td>{{ $education->institution }}</td>
+                <td>{{ $education->major ?? '-' }}</td>
+                <td>{{ $education->graduation_year ?? '-' }}</td>
+              </tr>
+            @empty
+              <tr><td colspan="4" class="text-center text-muted py-3">Belum ada data pendidikan.</td></tr>
+            @endforelse
+          </x-table>
+
+          @can('update', $employee)
+            <form method="POST" action="{{ route('employees.educations.store', $employee) }}" class="row g-2 mt-3 border-top pt-3">
+              @csrf
+              <div class="col-md-2">
+                <select name="level" class="form-select form-select-sm" required>
+                  <option value="SMA/SMK">SMA/SMK</option>
+                  <option value="D3">D3</option>
+                  <option value="S1" selected>S1</option>
+                  <option value="S2">S2</option>
+                  <option value="S3">S3</option>
+                </select>
+              </div>
+              <div class="col-md-4"><input type="text" name="institution" class="form-control form-control-sm" placeholder="Nama institusi" required /></div>
+              <div class="col-md-3"><input type="text" name="major" class="form-control form-control-sm" placeholder="Jurusan" /></div>
+              <div class="col-md-3 d-flex gap-2">
+                <input type="number" name="graduation_year" class="form-control form-control-sm" placeholder="Tahun lulus" min="1950" max="2100" />
+                <button type="submit" class="btn btn-sm btn-primary">Tambah</button>
+              </div>
+            </form>
+          @endcan
+        </div>
+
+        {{-- Tab 5: Work History --}}
+        <div class="tab-pane fade {{ $activeTab === 'work-history' ? 'show active' : '' }}" id="tab-work-history" role="tabpanel">
+          <x-table>
+            <x-slot:head>
+              <tr>
+                <th>Perusahaan</th>
+                <th>Jabatan</th>
+                <th>Periode</th>
+                <th>Catatan</th>
+              </tr>
+            </x-slot:head>
+            @forelse ($employee->workHistories as $history)
+              <tr>
+                <td>{{ $history->company_name }}</td>
+                <td>{{ $history->position_title }}</td>
+                <td>{{ $history->start_date?->format('M Y') ?? '-' }} &ndash; {{ $history->end_date?->format('M Y') ?? 'Sekarang' }}</td>
+                <td>{{ $history->notes ?? '-' }}</td>
+              </tr>
+            @empty
+              <tr><td colspan="4" class="text-center text-muted py-3">Belum ada riwayat pekerjaan.</td></tr>
+            @endforelse
+          </x-table>
+
+          @can('update', $employee)
+            <form method="POST" action="{{ route('employees.work-histories.store', $employee) }}" class="row g-2 mt-3 border-top pt-3">
+              @csrf
+              <div class="col-md-3"><input type="text" name="company_name" class="form-control form-control-sm" placeholder="Nama perusahaan" required /></div>
+              <div class="col-md-3"><input type="text" name="position_title" class="form-control form-control-sm" placeholder="Jabatan" required /></div>
+              <div class="col-md-2"><input type="date" name="start_date" class="form-control form-control-sm" /></div>
+              <div class="col-md-2"><input type="date" name="end_date" class="form-control form-control-sm" /></div>
+              <div class="col-md-2 d-flex gap-2">
+                <input type="text" name="notes" class="form-control form-control-sm" placeholder="Catatan" />
+                <button type="submit" class="btn btn-sm btn-primary">Tambah</button>
+              </div>
+            </form>
+          @endcan
+        </div>
+
+        {{-- Tab 6: Documents --}}
+        <div class="tab-pane fade {{ $activeTab === 'documents' ? 'show active' : '' }}" id="tab-documents" role="tabpanel">
+          <div class="alert alert-light border mb-0">
+            <i class="bi bi-folder2-open me-2"></i>
+            Daftar dokumen pegawai (KTP sintetis, kontrak, sertifikat, masa berlaku) akan terintegrasi pada modul <strong>Dokumen Pegawai (Fase P08)</strong>.
+          </div>
+        </div>
+
+        {{-- Tab 7: Attendance & Leave Summary --}}
+        <div class="tab-pane fade {{ $activeTab === 'attendance' ? 'show active' : '' }}" id="tab-attendance" role="tabpanel">
+          <div class="alert alert-light border mb-0">
+            <i class="bi bi-clock-history me-2"></i>
+            Ringkasan presensi, keterlambatan, lembur, dan saldo cuti demo pegawai akan ditampilkan setelah modul <strong>Waktu &amp; Kehadiran (Fase P06)</strong> diaktifkan.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 @endsection

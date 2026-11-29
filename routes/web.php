@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
@@ -40,6 +41,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
         Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
         Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+        Route::post('/employees/{employee}/families', [EmployeeProfileController::class, 'storeFamily'])->name('employees.families.store');
+        Route::post('/employees/{employee}/educations', [EmployeeProfileController::class, 'storeEducation'])->name('employees.educations.store');
+        Route::post('/employees/{employee}/work-histories', [EmployeeProfileController::class, 'storeWorkHistory'])->name('employees.work-histories.store');
     });
 
     Route::middleware('permission:employee.view')->group(function () {
