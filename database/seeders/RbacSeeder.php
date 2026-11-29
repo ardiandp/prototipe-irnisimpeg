@@ -107,6 +107,7 @@ class RbacSeeder extends Seeder
                     'ess.view', 'employee.view', 'approval.view', 'approval.act',
                     'shift.view', 'attendance.view', 'leave.view', 'leave.approve',
                     'overtime.view', 'overtime.approve', 'performance.view', 'performance.manage',
+                    'training.view',
                     'report.view',
                 ],
             ],

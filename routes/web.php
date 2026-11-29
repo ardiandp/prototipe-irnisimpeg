@@ -20,6 +20,7 @@ use App\Http\Controllers\Offboarding\OffboardingController;
 use App\Http\Controllers\Onboarding\OnboardingController;
 use App\Http\Controllers\Performance\PerformanceAppraisalController;
 use App\Http\Controllers\Performance\PerformancePeriodController;
+use App\Http\Controllers\Training\TrainingController;
 use App\Http\Controllers\Recruitment\CandidateController;
 use App\Http\Controllers\Recruitment\CandidateInterviewController;
 use App\Http\Controllers\Recruitment\RecruitmentController;
@@ -165,6 +166,19 @@ Route::middleware('auth')->group(function () {
             Route::post('/indicators', [PerformancePeriodController::class, 'storeIndicator'])->name('indicators.store');
             Route::patch('/indicators/{indicator}/toggle', [PerformancePeriodController::class, 'toggleIndicatorStatus'])->name('indicators.toggle');
             Route::post('/appraisals/generate-batch', [PerformanceAppraisalController::class, 'generateBatch'])->name('appraisals.generate_batch');
+        });
+    });
+
+    Route::prefix('training')->name('training.')->group(function () {
+        Route::middleware('permission:training.view')->group(function () {
+            Route::get('/', [TrainingController::class, 'index'])->name('index');
+        });
+
+        Route::middleware('permission:training.manage')->group(function () {
+            Route::post('/courses', [TrainingController::class, 'storeCourse'])->name('courses.store');
+            Route::patch('/courses/{course}/toggle', [TrainingController::class, 'toggleCourseStatus'])->name('courses.toggle');
+            Route::post('/schedules', [TrainingController::class, 'storeSchedule'])->name('schedules.store');
+            Route::patch('/schedules/{schedule}/status', [TrainingController::class, 'updateScheduleStatus'])->name('schedules.status');
         });
     });
 

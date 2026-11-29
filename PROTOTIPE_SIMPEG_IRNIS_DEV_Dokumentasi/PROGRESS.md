@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P07 — Performance, Training, Career, Organization
-- **Current Task:** P07-T02 — Self assessment dan penilaian atasan
+- **Current Task:** P07-T03 — Katalog dan jadwal training
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 90%
+- **Overall Progress:** 92%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `33e4d7c` (`P07-T02`)
+- **Last Commit:** `58f1d08` (`P07-T03`)
 
 ## Keputusan Tetap
 
@@ -78,11 +78,50 @@
 | P06-T07 | Overtime request, approval, dan rekap | DONE | `migrate` & `artisan test` (78/78 pass) | `f40c7aa` |
 | P06-T08 | Seeder 2–3 bulan transaksi waktu | DONE | `db:seed` & `artisan test` (80/80 pass) | `9c862a0` |
 | P07-T01 | Periode dan indikator kinerja | DONE | `migrate`, `db:seed`, `artisan test` (87/87 pass) | `3d1d1ea` |
-| P07-T02 | Self assessment dan penilaian atasan | DONE | `migrate`, `db:seed`, `artisan test` (93/93 pass) | `33e4d7c` |
+| P07-T02 | Self assessment dan penilaian atasan | DONE | `migrate`, `db:seed`, `artisan test` (93/93 pass) | `0e0d512` |
+| P07-T03 | Katalog dan jadwal training | DONE | `migrate`, `db:seed`, `artisan test` (99/99 pass) | `58f1d08` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P07-T03 — Katalog dan jadwal training
+- Status: DONE
+- Tujuan: Menyediakan manajemen katalog kursus pelatihan & pengembangan SDM (training courses) dan penjadwalan sesi pelatihan kerja (training schedules / batches) lengkap dengan alokasi trainer, lokasi, kapasitas peserta, dan status penyelenggaraan.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000023_create_training_course_and_schedule_tables.php` untuk tabel `training_courses` dan `training_schedules`.
+  - Membuat model `TrainingCourse` (dengan konstanta kategori `technical`, `leadership`, `soft_skills`, `compliance` dan provider `internal`, `external`, `online`) dan `TrainingSchedule` (dengan konstanta status `scheduled`, `ongoing`, `completed`, `cancelled`).
+  - Menghubungkan relasi `Department::trainingCourses()` dan `TrainingCourse::schedules()`.
+  - Membuat Form Request `StoreTrainingCourseRequest` dan `StoreTrainingScheduleRequest` dengan verifikasi izin `training.manage`.
+  - Mengalokasikan permission `training.view` ke role `department_manager` di samping `super_admin`, `hr_manager`, dan `hr_staff` pada `database/seeders/RbacSeeder.php`.
+  - Membuat controller `App\Http\Controllers\Training\TrainingController`:
+    - `index`: Menyajikan 4 metrik statistik counter (Katalog Kursus, Jadwal Aktif, Total Jam Materi, Batch Selesai), filter dinamis, dan sistem tab ganda (Jadwal & Sesi Pelatihan dan Katalog Program Pelatihan).
+    - `storeCourse`: Penambahan master materi pelatihan baru dengan audit log `training.course_created`.
+    - `toggleCourseStatus`: Toggle aktivasi kursus dengan audit log `training.course_status_toggled`.
+    - `storeSchedule`: Penjadwalan batch sesi pelatihan baru dengan kapasitas peserta dan audit log `training.schedule_created`.
+    - `updateScheduleStatus`: Pembaruan status sesi (`scheduled` -> `ongoing` -> `completed` / `cancelled`) dengan audit log `training.schedule_status_updated`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/training/courses/index.blade.php` lengkap dengan kartu ringkasan metrik, sistem tab navigasi, formulir collapsible pembuatan batch & kursus, badge kategori, indikator provider, dan kontrol status sesi cepat.
+  - Mendaftarkan rute `/training/*` pada `routes/web.php` dan memperbarui menu navigasi `config/simpeg_menu.php` dengan submenu 'Katalog & Jadwal' dan 'Peserta & Riwayat'.
+  - Membuat seeder `database/seeders/TrainingSeeder.php` yang mengisi 8 kursus pelatihan realistis lintas fungsional dan 6 batch sesi pelatihan kerja (selesai, berjalan, dan terjadwal).
+  - Menambahkan pengujian komprehensif di `tests/Feature/TrainingCourseAndScheduleTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000023_create_training_course_and_schedule_tables.php`
+  - `app/Models/TrainingCourse.php`
+  - `app/Models/TrainingSchedule.php`
+  - `app/Http/Requests/Training/StoreTrainingCourseRequest.php`
+  - `app/Http/Requests/Training/StoreTrainingScheduleRequest.php`
+  - `app/Http/Controllers/Training/TrainingController.php`
+  - `database/seeders/RbacSeeder.php`
+  - `database/seeders/TrainingSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `resources/views/training/courses/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/TrainingCourseAndScheduleTest.php`
+- Test/command: `artisan migrate --force`, `artisan db:seed --class=TrainingSeeder`, `artisan test --filter=TrainingCourseAndScheduleTest` (6/6 passed, 24 assertions) & `artisan test` (99/99 passed, 554 assertions) in 41320ms.
+- Hasil: Katalog kursus pelatihan dan jadwal batch sesi pelatihan berfungsi 100%, RBAC terlindungi, audit log tercatat akurat, dan AdminLTE 4 terintegrasi sempurna.
+- Acceptance criteria: Seluruh fitur katalog dan jadwal pelatihan berfungsi 100%.
+- Commit: `58f1d08` (`[P07-T03]`).
 
 ### P07-T02 — Self assessment dan penilaian atasan
 - Status: DONE

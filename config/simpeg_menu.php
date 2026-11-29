@@ -127,9 +127,12 @@ return [
     [
         'label' => 'Pelatihan (Training)',
         'icon' => 'bi bi-mortarboard',
-        'route' => 'training.index',
         'active' => ['training*'],
         'permission' => 'training.view',
+        'children' => [
+            ['label' => 'Katalog & Jadwal', 'route' => 'training.index', 'active' => ['training', 'training/courses*']],
+            ['label' => 'Peserta & Riwayat', 'route' => 'training.index', 'active' => ['training/participants*']],
+        ],
     ],
     [
         'label' => 'Mutasi & Karier',
