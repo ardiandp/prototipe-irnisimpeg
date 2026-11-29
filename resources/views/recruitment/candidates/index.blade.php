@@ -218,7 +218,17 @@
             @endif
           </td>
           <td class="text-end">
-            @if (auth()->user()->hasPermission('recruitment.manage'))
+            @if ($candidate->hired_employee_id)
+              <a href="{{ route('employees.show', $candidate->hired_employee_id) }}" class="btn btn-sm btn-outline-success me-1" title="Lihat Profil Pegawai">
+                <i class="bi bi-person-badge me-1"></i> Pegawai
+              </a>
+            @elseif (auth()->user()->hasPermission('recruitment.manage') && auth()->user()->hasPermission('employee.manage'))
+              <a href="{{ route('recruitment.candidates.hire-form', $candidate) }}" class="btn btn-sm btn-success me-1" title="Angkat Menjadi Pegawai">
+                <i class="bi bi-person-check"></i>
+              </a>
+            @endif
+
+            @if (! $candidate->hired_employee_id && auth()->user()->hasPermission('recruitment.manage'))
               <form method="POST" action="{{ route('recruitment.candidates.stage', $candidate) }}" class="d-inline-flex gap-1 align-items-center">
                 @csrf
                 @method('PATCH')
@@ -237,7 +247,7 @@
                   <i class="bi bi-check2"></i>
                 </button>
               </form>
-            @else
+            @elseif (! $candidate->hired_employee_id)
               <span class="text-muted small">Hanya Baca</span>
             @endif
           </td>

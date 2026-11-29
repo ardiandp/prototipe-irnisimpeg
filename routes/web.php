@@ -58,6 +58,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/candidates/{candidate}/stage', [CandidateController::class, 'updateStage'])->name('candidates.stage');
             Route::post('/interviews', [CandidateInterviewController::class, 'store'])->name('interviews.store');
             Route::patch('/interviews/{interview}/evaluate', [CandidateInterviewController::class, 'evaluate'])->name('interviews.evaluate');
+            Route::get('/candidates/{candidate}/hire', [CandidateController::class, 'hireForm'])->name('candidates.hire-form');
+            Route::post('/candidates/{candidate}/hire', [CandidateController::class, 'hire'])->name('candidates.hire');
         });
     });
 

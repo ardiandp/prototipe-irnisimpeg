@@ -13,6 +13,7 @@ class Candidate extends Model
 
     protected $fillable = [
         'job_vacancy_id',
+        'hired_employee_id',
         'candidate_number',
         'name',
         'email',
@@ -24,11 +25,13 @@ class Candidate extends Model
         'notes',
         'resume_path',
         'applied_date',
+        'hired_date',
     ];
 
     protected $casts = [
         'rating' => 'integer',
         'applied_date' => 'date',
+        'hired_date' => 'date',
     ];
 
     public const STAGES = [
@@ -43,6 +46,11 @@ class Candidate extends Model
     public function jobVacancy(): BelongsTo
     {
         return $this->belongsTo(JobVacancy::class);
+    }
+
+    public function hiredEmployee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'hired_employee_id');
     }
 
     public function interviews(): HasMany

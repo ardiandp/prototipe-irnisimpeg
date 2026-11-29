@@ -65,11 +65,37 @@
 | P04-T04 | Audit log | DONE | `migrate` & `artisan test` (49/49 pass) | `2b8625e` |
 | P05-T01 | Manpower request dan vacancy | DONE | `migrate` & `artisan test` (51/51 pass) | `2c92abb` |
 | P05-T02 | Candidate management dan pipeline | DONE | `migrate` & `artisan test` (54/54 pass) | `8f466d8` |
-| P05-T03 | Interview/evaluation notes | DONE | `migrate` & `artisan test` (56/56 pass) | `323c0b0` |
+| P05-T03 | Interview/evaluation notes | DONE | `migrate` & `artisan test` (56/56 pass) | `2c078b1` |
+| P05-T04 | Candidate hired menjadi employee | DONE | `migrate` & `artisan test` (57/57 pass) | `0168c70` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P05-T04 — Candidate hired menjadi employee
+- Status: DONE
+- Tujuan: Mengonversi kandidat rekrutmen yang berstatus `offered`/`interview` menjadi record resmi `Employee` dengan integritas histori change log, link relasi `hired_employee_id`, audit log, dan proteksi duplikasi pengangkatan.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000011_add_hired_employee_id_to_candidates_table.php` (`hired_employee_id`, `hired_date`).
+  - Menambahkan relasi `Candidate::hiredEmployee()` dan memperbarui casts/fillable.
+  - Membuat Form Request `HireCandidateRequest` dengan validasi ketat (NIP unik, email unik, relasi organisasi) dan pengecekan otorisasi `recruitment.manage` & `employee.manage`.
+  - Menambahkan method `hireForm` dan `hire` pada `CandidateController` dengan transaksi database: membuat data `Employee`, mengubah status candidate menjadi `hired` lengkap dengan `hired_date`, mencatat riwayat `employee_change_logs` (merujuk ke candidate ID dan candidate number), dan mencatat audit log `recruitment.candidate_hired`.
+  - Merancang UI AdminLTE 4 di `resources/views/recruitment/candidates/hire.blade.php` lengkap dengan kartu identitas kandidat dan formulir pengangkatan pegawai dengan nilai default otomatis.
+  - Menambahkan tautan aksi pengangkatan langsung dari tabel pipeline kandidat `resources/views/recruitment/candidates/index.blade.php` serta link menuju profil pegawai setelah berhasil diangkat.
+  - Menambahkan pengujian komprehensif `tests/Feature/CandidateHiredConversionTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000011_add_hired_employee_id_to_candidates_table.php`
+  - `app/Models/Candidate.php`
+  - `app/Http/Requests/Recruitment/HireCandidateRequest.php`
+  - `app/Http/Controllers/Recruitment/CandidateController.php`
+  - `resources/views/recruitment/candidates/hire.blade.php`
+  - `resources/views/recruitment/candidates/index.blade.php`
+  - `routes/web.php`
+  - `tests/Feature/CandidateHiredConversionTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=CandidateHiredConversionTest` (1/1 passed) & `artisan test` (57/57 passed, 350 assertions) in 8962ms.
+- Hasil: Kandidat berhasil diangkat menjadi pegawai, relasi dan riwayat tercatat rapi, dan proteksi dobel pengangkatan berjalan.
+- Acceptance criteria: Konversi kandidat ke pegawai berhasil dan seluruh 57 test suite lulus.
+- Commit: Akan di-commit pada langkah ini (`[P05-T04]`).
 
 ### P05-T03 — Interview/evaluation notes
 - Status: DONE
