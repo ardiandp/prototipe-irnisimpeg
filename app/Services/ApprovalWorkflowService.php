@@ -111,6 +111,33 @@ class ApprovalWorkflowService
             ['decision' => $decision, 'notes' => $notes]
         );
 
+        // Auto sync requestable model status if applicable
+        if ($approval->requestable) {
+            $req = $approval->requestable;
+            if ($req instanceof \App\Models\ManpowerRequest) {
+                $req->update(['status' => $decision]);
+            } elseif ($req instanceof \App\Models\AttendanceCorrection) {
+                $req->update(['status' => $decision]);
+                if ($decision === ApprovalRequest::STATUS_APPROVED) {
+                    $att = \App\Models\AttendanceRecord::firstOrNew([
+                        'employee_id' => $req->employee_id,
+                        'attendance_date' => $req->attendance_date->toDateString(),
+                    ]);
+                    if ($req->corrected_check_in) {
+                        $att->check_in_time = $req->corrected_check_in;
+                    }
+                    if ($req->corrected_check_out) {
+                        $att->check_out_time = $req->corrected_check_out;
+                    }
+                    $att->status = 'present';
+                    $att->late_minutes = 0;
+                    $att->early_leave_minutes = 0;
+                    $att->notes = ($att->notes ? $att->notes . ' | ' : '') . 'Koreksi Disetujui: ' . $req->reason;
+                    $att->save();
+                }
+            }
+        }
+
         return $approval->fresh();
     }
 }

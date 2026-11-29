@@ -71,11 +71,39 @@
 | P05-T06 | Offboarding checklist dan exit record | DONE | `migrate` & `artisan test` (63/63 pass) | `8c70ab3` |
 | P06-T01 | Master shift dan kalender jadwal | DONE | `migrate` & `artisan test` (66/66 pass) | `5e02b23` |
 | P06-T02 | Penugasan shift | DONE | `migrate` & `artisan test` (69/69 pass) | `952c122` |
-| P06-T03 | Attendance record dan check-in/check-out demo | DONE | `migrate` & `artisan test` (72/72 pass) | `5a27504` |
+| P06-T03 | Attendance record dan check-in/check-out demo | DONE | `migrate` & `artisan test` (72/72 pass) | `f98c0ee` |
+| P06-T04 | Koreksi absensi | DONE | `migrate` & `artisan test` (74/74 pass) | `9a3eb5b` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P06-T04 — Koreksi absensi
+- Status: DONE
+- Tujuan: Menyediakan alur pengajuan koreksi presensi pegawai yang terhubung langsung ke approval workflow (atasan/HR manager), notifikasi in-app, audit log, serta sinkronisasi otomatis ke tabel `attendance_records` begitu disetujui (approved).
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000017_create_attendance_corrections_table.php` (`attendance_corrections`).
+  - Membuat model `AttendanceCorrection` dengan relasi `employee()`, `requester()`, dan `approvalRequest()`.
+  - Membuat Form Request `StoreAttendanceCorrectionRequest` dengan permission `attendance.manage`.
+  - Membuat controller `App\Http\Controllers\Attendance\AttendanceCorrectionController` yang mendukung listing riwayat pengajuan koreksi (filter status dan departemen) dan submission pengajuan koreksi terhubung ke `ApprovalWorkflowService::submit()` dan pencatatan audit log `attendance.correction_requested`.
+  - Memperbarui `ApprovalWorkflowService::decide()` untuk mengenali instance `AttendanceCorrection` saat disetujui (`STATUS_APPROVED`), secara otomatis memperbarui atau membuat record presensi pada tanggal bersangkutan dengan jam koreksi, mereset keterlambatan, dan mencatat catatan persetujuan.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/attendance/corrections/index.blade.php` lengkap dengan filter status/departemen, form collapsible pengajuan koreksi, dan badge status approval.
+  - Memperbarui menu sidebar di `config/simpeg_menu.php` dengan submenu 'Log Kehadiran' dan 'Koreksi Absensi'.
+  - Menambahkan pengujian komprehensif di `tests/Feature/AttendanceCorrectionTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000017_create_attendance_corrections_table.php`
+  - `app/Models/AttendanceCorrection.php`
+  - `app/Services/ApprovalWorkflowService.php`
+  - `app/Http/Requests/Attendance/StoreAttendanceCorrectionRequest.php`
+  - `app/Http/Controllers/Attendance/AttendanceCorrectionController.php`
+  - `resources/views/attendance/corrections/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/AttendanceCorrectionTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=AttendanceCorrectionTest` (2/2 passed) & `artisan test` (74/74 passed, 413 assertions) in 11114ms.
+- Hasil: Pengajuan koreksi absensi berhasil masuk ke inbox approval, keputusan persetujuan otomatis mengupdate catatan absensi pegawai secara akurat, dan RBAC berjalan sempurna.
+- Acceptance criteria: Seluruh alur koreksi absensi & approval berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P06-T04]`).
 
 ### P06-T03 — Attendance record dan check-in/check-out demo
 - Status: DONE

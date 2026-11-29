@@ -10,6 +10,7 @@ use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
 use App\Http\Controllers\Attendance\AttendanceController;
+use App\Http\Controllers\Attendance\AttendanceCorrectionController;
 use App\Http\Controllers\Attendance\ShiftController;
 use App\Http\Controllers\Attendance\ShiftScheduleController;
 use App\Http\Controllers\Offboarding\OffboardingController;
@@ -112,10 +113,12 @@ Route::middleware('auth')->group(function () {
     Route::prefix('attendance')->name('attendance.')->group(function () {
         Route::middleware('permission:attendance.view')->group(function () {
             Route::get('/', [AttendanceController::class, 'index'])->name('index');
+            Route::get('/corrections', [AttendanceCorrectionController::class, 'index'])->name('corrections.index');
         });
 
         Route::middleware('permission:attendance.manage')->group(function () {
             Route::post('/demo-check', [AttendanceController::class, 'processCheckInOut'])->name('demo-check');
+            Route::post('/corrections', [AttendanceCorrectionController::class, 'store'])->name('corrections.store');
         });
     });
 

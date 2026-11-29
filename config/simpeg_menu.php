@@ -87,9 +87,12 @@ return [
     [
         'label' => 'Presensi',
         'icon' => 'bi bi-clock-history',
-        'route' => 'attendance.index',
         'active' => ['attendance*'],
         'permission' => 'attendance.view',
+        'children' => [
+            ['label' => 'Log Kehadiran', 'route' => 'attendance.index', 'active' => ['attendance']],
+            ['label' => 'Koreksi Absensi', 'route' => 'attendance.corrections.index', 'active' => ['attendance/corrections*']],
+        ],
     ],
     [
         'label' => 'Cuti & Izin',
