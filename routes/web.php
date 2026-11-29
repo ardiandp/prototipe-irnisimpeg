@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
+use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Attendance\ShiftController;
 use App\Http\Controllers\Attendance\ShiftScheduleController;
 use App\Http\Controllers\Offboarding\OffboardingController;
@@ -105,6 +106,16 @@ Route::middleware('auth')->group(function () {
             Route::patch('/{shift}/toggle', [ShiftController::class, 'toggleStatus'])->name('toggle');
             Route::post('/holidays', [ShiftController::class, 'storeHoliday'])->name('holidays.store');
             Route::post('/roster/assign', [ShiftScheduleController::class, 'assign'])->name('roster.assign');
+        });
+    });
+
+    Route::prefix('attendance')->name('attendance.')->group(function () {
+        Route::middleware('permission:attendance.view')->group(function () {
+            Route::get('/', [AttendanceController::class, 'index'])->name('index');
+        });
+
+        Route::middleware('permission:attendance.manage')->group(function () {
+            Route::post('/demo-check', [AttendanceController::class, 'processCheckInOut'])->name('demo-check');
         });
     });
 

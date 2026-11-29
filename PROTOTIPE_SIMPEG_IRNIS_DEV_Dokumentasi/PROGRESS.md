@@ -70,11 +70,39 @@
 | P05-T05 | Onboarding checklist | DONE | `migrate` & `artisan test` (60/60 pass) | `0ed30a5` |
 | P05-T06 | Offboarding checklist dan exit record | DONE | `migrate` & `artisan test` (63/63 pass) | `8c70ab3` |
 | P06-T01 | Master shift dan kalender jadwal | DONE | `migrate` & `artisan test` (66/66 pass) | `5e02b23` |
-| P06-T02 | Penugasan shift | DONE | `migrate` & `artisan test` (69/69 pass) | `2dda474` |
+| P06-T02 | Penugasan shift | DONE | `migrate` & `artisan test` (69/69 pass) | `952c122` |
+| P06-T03 | Attendance record dan check-in/check-out demo | DONE | `migrate` & `artisan test` (72/72 pass) | `5a27504` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P06-T03 — Attendance record dan check-in/check-out demo
+- Status: DONE
+- Tujuan: Menyediakan manajemen catatan kehadiran harian pegawai (attendance records), kalkulasi keterlambatan (late minutes), kepulangan awal (early leave minutes), total jam kerja bersih dikurangi istirahat shift, serta modul simulasi demo check-in / check-out instan berbasis web.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000016_create_attendance_records_table.php` dengan unique constraint ganda `[employee_id, attendance_date]`.
+  - Membuat model `AttendanceRecord` beserta konstanta `STATUSES` (`present`, `late`, `early_leave`, `absent`, `on_leave`, `day_off`) dan menghubungkan relasi `Employee::attendanceRecords()`.
+  - Membuat Form Request `CheckInOutDemoRequest` dengan validasi parameter `employee_id`, `attendance_date`, `type` (`check_in`/`check_out`), `time`, `location`, dan `notes`.
+  - Membuat controller `App\Http\Controllers\Attendance\AttendanceController`:
+    - `index`: Menyajikan rekapitulasi presensi harian dengan filter tanggal, departemen, status kehadiran, dan pencarian nama/NIP pegawai, serta 4 kartu ringkasan metrik statistik harian (total, hadir, terlambat, alpha).
+    - `processCheckInOut`: Melakukan pencatatan check-in atau update check-out dengan lookup shift kerja terjadwal, menghitung selisih menit keterlambatan / pulang lebih awal, menghitung akumulasi durasi jam kerja, dan mencatat audit log `attendance.check_demo`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/attendance/index.blade.php` lengkap dengan kartu counter statistik, formulir simulasi demo collapsible, dan tabel rincian jam kerja beserta badge status presensi.
+  - Mendaftarkan rute `/attendance/*` pada `routes/web.php` terlindungi middleware `permission:attendance.view` dan `permission:attendance.manage`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/AttendanceRecordTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000016_create_attendance_records_table.php`
+  - `app/Models/AttendanceRecord.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Attendance/CheckInOutDemoRequest.php`
+  - `app/Http/Controllers/Attendance/AttendanceController.php`
+  - `resources/views/attendance/index.blade.php`
+  - `routes/web.php`
+  - `tests/Feature/AttendanceRecordTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=AttendanceRecordTest` (3/3 passed) & `artisan test` (72/72 passed, 403 assertions) in 10913ms.
+- Hasil: Rekapitulasi absensi dan simulasi check-in/out demo berfungsi akurat, kalkulasi menit keterlambatan/durasi kerja tepat, dan RBAC terlindungi.
+- Acceptance criteria: Seluruh fitur catatan presensi dan demo check-in/out berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P06-T03]`).
 
 ### P06-T02 — Penugasan shift
 - Status: DONE
