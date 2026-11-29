@@ -68,11 +68,38 @@
 | P05-T03 | Interview/evaluation notes | DONE | `migrate` & `artisan test` (56/56 pass) | `2c078b1` |
 | P05-T04 | Candidate hired menjadi employee | DONE | `migrate` & `artisan test` (57/57 pass) | `10c19a0` |
 | P05-T05 | Onboarding checklist | DONE | `migrate` & `artisan test` (60/60 pass) | `0ed30a5` |
-| P05-T06 | Offboarding checklist dan exit record | DONE | `migrate` & `artisan test` (63/63 pass) | `88c73fc` |
+| P05-T06 | Offboarding checklist dan exit record | DONE | `migrate` & `artisan test` (63/63 pass) | `8c70ab3` |
+| P06-T01 | Master shift dan kalender jadwal | DONE | `migrate` & `artisan test` (66/66 pass) | `920b3e3` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P06-T01 — Master shift dan kalender jadwal
+- Status: DONE
+- Tujuan: Menyediakan pengelolaan master shift kerja (jam masuk, jam pulang, istirahat, flag shift malam, color coding untuk kalender, status aktif/nonaktif) serta kalender hari libur nasional, cuti bersama, dan libur perusahaan.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000014_create_shift_and_calendar_tables.php` untuk tabel `shifts` dan `holiday_calendars`.
+  - Membuat model `Shift` dan `HolidayCalendar` (dengan konstanta `TYPES`).
+  - Membuat Form Request `StoreShiftRequest` dan `StoreHolidayRequest` dengan otorisasi `shift.manage`.
+  - Membuat controller `App\Http\Controllers\Attendance\ShiftController` yang mendukung visualisasi shift, toggle status aktif shift, penambahan shift baru, serta filter dan penambahan tanggal libur kalender per bulan lengkap dengan audit log (`shift.created`, `shift.status_toggled`, `holiday.created`).
+  - Merancang antarmuka AdminLTE 4 di `resources/views/shifts/index.blade.php` dengan grid dua kolom (Master Shift Kerja di sisi kiri dan Kalender Hari Libur per bulan di sisi kanan) disertai modal/collapsible form dan color badges.
+  - Mendaftarkan rute `/shifts/*` pada `routes/web.php` terlindungi middleware `permission:shift.view` dan `permission:shift.manage`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/ShiftMasterTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000014_create_shift_and_calendar_tables.php`
+  - `app/Models/Shift.php`
+  - `app/Models/HolidayCalendar.php`
+  - `app/Http/Requests/Shift/StoreShiftRequest.php`
+  - `app/Http/Requests/Shift/StoreHolidayRequest.php`
+  - `app/Http/Controllers/Attendance/ShiftController.php`
+  - `resources/views/shifts/index.blade.php`
+  - `routes/web.php`
+  - `tests/Feature/ShiftMasterTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=ShiftMasterTest` (3/3 passed) & `artisan test` (66/66 passed, 386 assertions) in 10733ms.
+- Hasil: Master shift dan kalender jadwal tersimpan di database, UI rapi sesuai AdminLTE 4, audit log tercatat, dan otorisasi RBAC terlindungi.
+- Acceptance criteria: Master shift dan kalender jadwal berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P06-T01]`).
 
 ### P05-T06 — Offboarding checklist dan exit record
 - Status: DONE
