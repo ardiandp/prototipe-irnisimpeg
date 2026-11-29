@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P02 — Autentikasi, Role, Permission, dan Organisasi
-- **Current Task:** P02-T05 — Pengujian RBAC
+- **Current Phase:** P03 — Master Data Pegawai
+- **Current Task:** P03-T01 — Skema dan relasi employee
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 41%
+- **Overall Progress:** 45%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `451ae88` (`P02-T03`)
+- **Last Commit:** `14749dd` (`P02-T04`)
 
 ## Keputusan Tetap
 
@@ -28,7 +28,7 @@
 |---|---|---|
 | P00 | Inspeksi Repository dan Fondasi | DONE |
 | P01 | Integrasi Layout AdminLTE 4 | DONE |
-| P02 | Autentikasi, Role, Permission, dan Organisasi | IN_PROGRESS |
+| P02 | Autentikasi, Role, Permission, dan Organisasi | DONE |
 | P03 | Master Data Pegawai | TODO |
 | P04 | Workflow, Approval, Notifikasi, dan Audit | TODO |
 | P05 | Recruitment, Onboarding, Offboarding | TODO |
@@ -52,11 +52,24 @@
 | P02-T01 | Autentikasi demo | DONE | `db:seed` & `artisan test` (10/10 pass) | `9057fde` |
 | P02-T02 | Struktur organisasi | DONE | `migrate`, `db:seed`, `artisan test` (14/14 pass) | `18ee9a8` |
 | P02-T03 | RBAC | DONE | `migrate`, `db:seed`, `artisan test` (17/17 pass) | `451ae88` |
-| P02-T04 | Pembatasan data | DONE | `artisan test` (20/20 pass, 108 assertions) | Pending commit |
+| P02-T04 | Pembatasan data | DONE | `artisan test` (20/20 pass, 108 assertions) | `14749dd` |
+| P02-T05 | Pengujian RBAC | DONE | `artisan test` (31/31 pass, 183 assertions) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P02-T05 — Pengujian RBAC
+- Status: DONE
+- Tujuan: memverifikasi akses login seluruh 8 akun demo, matriks route/aksi positif dan negatif, batas role fungsional, serta isolasi data lintas pegawai dan lintas departemen.
+- Implementasi:
+  - Membuat `tests/Feature/RbacMatrixTest.php` dengan DataProvider untuk 8 role demo (`super_admin`, `hr_manager`, `hr_staff`, `department_manager`, `recruiter`, `payroll_officer`, `asset_officer`, `employee`).
+  - Menguji login semua 8 akun demo, akses positif/negatif `/organization/branches` (GET & POST), batas modul role fungsional, dan isolasi lintas departemen/pegawai.
+- File yang dibuat/diubah: `tests/Feature/RbacMatrixTest.php`.
+- Test/command: `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `31 passed (183 assertions)` in `5146ms`.
+- Hasil: Seluruh 31 test lulus; fase P02 selesai memenuhi acceptance criteria.
+- Acceptance criteria: Setiap role demo dapat login dan hanya mengakses menu, route, aksi, serta data yang diizinkan.
+- Commit: Akan di-commit pada langkah ini (`[P02-T05]`).
 
 ### P02-T04 — Pembatasan data
 - Status: DONE
@@ -228,6 +241,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P02-T02 | `migrate`, `db:seed`, `artisan test` | PASS (14/14) | 14 tests, 68 assertions (struktur organisasi & hierarki) |
 | 2026-11-29 | P02-T03 | `migrate`, `db:seed`, `artisan test` | PASS (17/17) | 17 tests, 92 assertions (RBAC roles, permissions, 403, menu) |
 | 2026-11-29 | P02-T04 | `php.exe artisan test` | PASS (20/20) | 20 tests, 108 assertions (data scope & DepartmentPolicy) |
+| 2026-11-29 | P02-T05 | `php.exe artisan test` | PASS (31/31) | 31 tests, 183 assertions (matriks RBAC 8 role & isolasi lintas dept/pegawai) |
 
 ## Commit Log
 
@@ -242,6 +256,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P02-T01 | `9057fde` | `feat(auth): implement demo authentication and user seeder [P02-T01]` |
 | P02-T02 | `18ee9a8` | `feat(org): implement organization structure, hierarchy, and seeder [P02-T02]` |
 | P02-T03 | `451ae88` | `feat(rbac): implement roles, permissions, middleware, and menu filtering [P02-T03]` |
+| P02-T04 | `14749dd` | `feat(rbac): add DataScopeService and DepartmentPolicy [P02-T04]` |
 
 ## Known Issues / Blockers
 
@@ -249,7 +264,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P02-T05 — Pengujian RBAC.
+P03-T01 — Skema dan relasi employee.
 
 ## Cara Memperbarui File Ini
 
