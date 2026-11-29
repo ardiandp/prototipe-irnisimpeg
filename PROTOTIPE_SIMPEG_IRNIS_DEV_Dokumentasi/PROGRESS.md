@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P01 — Integrasi Layout AdminLTE 4
-- **Current Task:** P01-T03 — Komponen UI reusable
+- **Current Phase:** P02 — Autentikasi, Role, Permission, dan Organisasi
+- **Current Task:** P02-T01 — Autentikasi demo
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 20%
+- **Overall Progress:** 25%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `9cfec3a` (`P01-T01`)
+- **Last Commit:** `02d6c58` (`P01-T02`)
 
 ## Keputusan Tetap
 
@@ -27,7 +27,7 @@
 | Fase | Nama | Status |
 |---|---|---|
 | P00 | Inspeksi Repository dan Fondasi | DONE |
-| P01 | Integrasi Layout AdminLTE 4 | IN_PROGRESS |
+| P01 | Integrasi Layout AdminLTE 4 | DONE |
 | P02 | Autentikasi, Role, Permission, dan Organisasi | TODO |
 | P03 | Master Data Pegawai | TODO |
 | P04 | Workflow, Approval, Notifikasi, dan Audit | TODO |
@@ -47,11 +47,26 @@
 | P00-T02 | Audit AdminLTE 4 existing | DONE | Inspeksi `public/theme/adminlte` selesai | `804c800` |
 | P00-T03 | Baseline aplikasi dan database | DONE | `migrate:status` & `artisan test` (2/2 pass) | `d52aa69` |
 | P01-T01 | Layout utama | DONE | `artisan test` (3/3 pass) | `9cfec3a` |
-| P01-T02 | Komponen navigasi | DONE | `artisan test` (3/3 pass, 15 assertions) | Pending commit |
+| P01-T02 | Komponen navigasi | DONE | `artisan test` (3/3 pass, 15 assertions) | `02d6c58` |
+| P01-T03 | Komponen UI reusable | DONE | `artisan test` (4/4 pass, 22 assertions) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P01-T03 — Komponen UI reusable
+- Status: DONE
+- Tujuan: menyediakan komponen UI reusable berbasis AdminLTE 4 / Bootstrap 5 serta halaman dashboard placeholder.
+- Implementasi:
+  - Membuat komponen Blade reusable: `x-card` (`card.blade.php`), `x-table` (`table.blade.php`), `x-form-field` (`form-field.blade.php`), `x-status-badge` (`status-badge.blade.php`), dan `x-confirm-modal` (`confirm-modal.blade.php`).
+  - Membuat halaman `resources/views/dashboard.blade.php` dengan `small-box`, tabel modul, form uji, dan modal konfirmasi berlabel placeholder.
+  - Menambahkan route `GET /dashboard` (`dashboard`) di `routes/web.php`.
+  - Menambahkan test `test_dashboard_placeholder_renders_reusable_ui_components` di `tests/Feature/LayoutTest.php`.
+- File yang dibuat/diubah: `resources/views/components/card.blade.php`, `resources/views/components/table.blade.php`, `resources/views/components/form-field.blade.php`, `resources/views/components/status-badge.blade.php`, `resources/views/components/confirm-modal.blade.php`, `resources/views/dashboard.blade.php`, `routes/web.php`, `tests/Feature/LayoutTest.php`.
+- Test/command: `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `4 passed (22 assertions)` in `3015ms`.
+- Hasil: Seluruh komponen UI reusable dan dashboard placeholder berfungsi menggunakan AdminLTE 4 existing.
+- Acceptance criteria: Dashboard, sidebar, tabel, dan form menggunakan AdminLTE 4 existing; tidak ada asset 404 utama.
+- Commit: Akan di-commit pada langkah ini (`[P01-T03]`).
 
 ### P01-T02 — Komponen navigasi
 - Status: DONE
@@ -144,6 +159,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P00-T03 | `php.exe artisan test` | PASS (2/2) | 2 tests, 2 assertions (unsandboxed karena `is_readable` di sandbox Windows) |
 | 2026-11-29 | P01-T01 | `php.exe artisan test` | PASS (3/3) | 3 tests, 8 assertions (`ExampleTest` + `LayoutTest`) |
 | 2026-11-29 | P01-T02 | `php.exe artisan test` | PASS (3/3) | 3 tests, 15 assertions (navigasi, sidebar, navbar, footer, asset lokal) |
+| 2026-11-29 | P01-T03 | `php.exe artisan test` | PASS (4/4) | 4 tests, 22 assertions (komponen UI reusable + `/dashboard`) |
 
 ## Commit Log
 
@@ -153,6 +169,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P00-T02 | `804c800` | `docs(audit): record AdminLTE 4 asset audit [P00-T02]` |
 | P00-T03 | `d52aa69` | `docs(baseline): verify baseline migrations and tests [P00-T03]` |
 | P01-T01 | `9cfec3a` | `feat(layout): integrate AdminLTE 4 master layouts [P01-T01]` |
+| P01-T02 | `02d6c58` | `feat(nav): add AdminLTE 4 navigation partials and menu config [P01-T02]` |
 
 ## Known Issues / Blockers
 
@@ -160,7 +177,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P01-T03 — Komponen UI reusable.
+P02-T01 — Autentikasi demo.
 
 ## Cara Memperbarui File Ini
 
