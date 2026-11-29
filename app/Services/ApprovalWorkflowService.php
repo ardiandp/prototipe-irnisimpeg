@@ -9,6 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ApprovalWorkflowService
 {
+    public function __construct(private readonly AuditLogService $auditLog)
+    {
+    }
+
     public function resolveApproverForUser(User $requester): ?User
     {
         $employee = $requester->employee()->with(['manager.user', 'department.manager'])->first();
@@ -60,6 +64,14 @@ class ApprovalWorkflowService
             ]);
         }
 
+        $this->auditLog->record(
+            $requester,
+            'approval.submitted',
+            "Pengajuan approval ({$requestType}): {$title}",
+            $approval,
+            ['request_type' => $requestType, 'approver_user_id' => $approver?->id]
+        );
+
         return $approval;
     }
 
@@ -90,6 +102,14 @@ class ApprovalWorkflowService
             'url' => route('notifications.index'),
             'created_at' => now(),
         ]);
+
+        $this->auditLog->record(
+            $actor,
+            'approval.' . $decision,
+            "Approval \"{$approval->title}\" {$statusLabel}.",
+            $approval,
+            ['decision' => $decision, 'notes' => $notes]
+        );
 
         return $approval->fresh();
     }

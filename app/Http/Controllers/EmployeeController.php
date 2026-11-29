@@ -10,6 +10,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\JobGrade;
 use App\Models\Position;
+use App\Services\AuditLogService;
 use App\Services\DataScopeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,8 +19,10 @@ use Illuminate\View\View;
 
 class EmployeeController extends Controller
 {
-    public function __construct(private readonly DataScopeService $dataScope)
-    {
+    public function __construct(
+        private readonly DataScopeService $dataScope,
+        private readonly AuditLogService $auditLog
+    ) {
     }
 
     public function index(Request $request): View
@@ -91,6 +94,13 @@ class EmployeeController extends Controller
             ],
             'created_at' => now(),
         ]);
+
+        $this->auditLog->record(
+            $request->user(),
+            'employee.created',
+            "Menambahkan pegawai {$employee->full_name} ({$employee->employee_number}).",
+            $employee
+        );
 
         return redirect()
             ->route('employees.show', $employee)
@@ -169,6 +179,14 @@ class EmployeeController extends Controller
                 'changes' => $diff,
                 'created_at' => now(),
             ]);
+
+            $this->auditLog->record(
+                $request->user(),
+                'employee.updated',
+                "Memperbarui data pegawai {$employee->full_name} (" . implode(', ', array_keys($diff)) . ').',
+                $employee,
+                ['changed_fields' => array_keys($diff)]
+            );
         }
 
         return redirect()
@@ -203,6 +221,13 @@ class EmployeeController extends Controller
             ],
             'created_at' => now(),
         ]);
+
+        $this->auditLog->record(
+            $request->user(),
+            'employee.deactivated',
+            "Menonaktifkan pegawai {$employee->full_name} ({$employee->employee_number}).",
+            $employee
+        );
 
         return redirect()
             ->route('employees.show', $employee)

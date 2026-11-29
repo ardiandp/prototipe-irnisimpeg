@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P04 — Workflow, Approval, Notifikasi, dan Audit
-- **Current Task:** P04-T04 — Audit log
+- **Current Phase:** P05 — Recruitment, Onboarding, Offboarding
+- **Current Task:** P05-T01 — Manpower request dan vacancy
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 73%
+- **Overall Progress:** 76%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `bfa036e` (`P04-T02`)
+- **Last Commit:** `e5fefd5` (`P04-T03`)
 
 ## Keputusan Tetap
 
@@ -30,7 +30,7 @@
 | P01 | Integrasi Layout AdminLTE 4 | DONE |
 | P02 | Autentikasi, Role, Permission, dan Organisasi | DONE |
 | P03 | Master Data Pegawai | DONE |
-| P04 | Workflow, Approval, Notifikasi, dan Audit | IN_PROGRESS |
+| P04 | Workflow, Approval, Notifikasi, dan Audit | DONE |
 | P05 | Recruitment, Onboarding, Offboarding | TODO |
 | P06 | Attendance, Shift, Leave, dan Overtime | TODO |
 | P07 | Performance, Training, Career, Organization | TODO |
@@ -61,11 +61,27 @@
 | P03-T05 | Seeder pegawai | DONE | `db:seed` & `artisan test` (42/42 pass) | `159398d` |
 | P04-T01 | Model workflow sederhana | DONE | `migrate` & `artisan test` (43/43 pass) | `0672ed8` |
 | P04-T02 | Approval inbox | DONE | `artisan test` (45/45 pass, 289 assertions) | `bfa036e` |
-| P04-T03 | Notifikasi in-app | DONE | `migrate` & `artisan test` (47/47 pass) | Pending commit |
+| P04-T03 | Notifikasi in-app | DONE | `migrate` & `artisan test` (47/47 pass) | `e5fefd5` |
+| P04-T04 | Audit log | DONE | `migrate` & `artisan test` (49/49 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P04-T04 — Audit log
+- Status: DONE
+- Tujuan: mencatat aksi penting, aktor, waktu, entitas, dan ringkasan perubahan tanpa mencatat password atau secret.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000007_create_audit_logs_table.php` dan model `AuditLog.php`.
+  - Membuat `app/Services/AuditLogService.php` dengan sanitasi otomatis kunci sensitif (`password`, `token`, `secret`, dll.).
+  - Mengintegrasikan pencatatan audit pada `AuthenticatedSessionController` (`auth.login`), `EmployeeController` (`employee.created/updated/deactivated`), dan `ApprovalWorkflowService` (`approval.submitted/approved/rejected`).
+  - Membuat `app/Http/Controllers/Admin/AuditLogController.php`, view `resources/views/admin/audit-logs/index.blade.php`, dan route `/admin/audit-logs` (`permission:admin.view`).
+  - Menambahkan `tests/Feature/AuditLogTest.php`.
+- File yang dibuat/diubah: migration `audit_logs`, `AuditLog.php`, `AuditLogService.php`, `AuditLogController.php`, `AuthenticatedSessionController.php`, `EmployeeController.php`, `ApprovalWorkflowService.php`, `admin/audit-logs/index.blade.php`, `routes/web.php`, `AuditLogTest.php`.
+- Test/command: `php.exe artisan migrate --force` & `php.exe artisan test` (unsandboxed) -> `49 passed (308 assertions)` in `32936ms`.
+- Hasil: Seluruh aktivitas penting tercatat, aman dari secret, dan dapat ditelusuri oleh Super Admin.
+- Acceptance criteria: Aksi penting tercatat; password/secret tidak dicatat; fase P04 selesai.
+- Commit: Akan di-commit pada langkah ini (`[P04-T04]`).
 
 ### P04-T03 — Notifikasi in-app
 - Status: DONE
@@ -369,6 +385,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P04-T01 | `migrate` & `artisan test` | PASS (43/43) | 43 tests, 276 assertions (model workflow approval & resolusi approver) |
 | 2026-11-29 | P04-T02 | `php.exe artisan test` | PASS (45/45) | 45 tests, 289 assertions (Approval Inbox, validasi reject, RBAC) |
 | 2026-11-29 | P04-T03 | `migrate` & `artisan test` | PASS (47/47) | 47 tests, 296 assertions (notifikasi in-app & status terbaca) |
+| 2026-11-29 | P04-T04 | `migrate` & `artisan test` | PASS (49/49) | 49 tests, 308 assertions (audit log, sanitasi secret, RBAC admin) |
 
 ## Commit Log
 
@@ -392,6 +409,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P03-T05 | `159398d` | `feat(employee): add idempotent 125-employee demo seeder [P03-T05]` |
 | P04-T01 | `0672ed8` | `feat(workflow): add simple approval workflow model and service [P04-T01]` |
 | P04-T02 | `bfa036e` | `feat(approval): implement approval inbox, decision validation, and RBAC [P04-T02]` |
+| P04-T03 | `e5fefd5` | `feat(notifications): add in-app notifications for approvals and navbar [P04-T03]` |
 
 ## Known Issues / Blockers
 
@@ -399,7 +417,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P04-T04 — Audit log.
+P05-T01 — Manpower request dan vacancy.
 
 ## Cara Memperbarui File Ini
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,15 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
+
+        app(AuditLogService::class)->record(
+            $request->user(),
+            'auth.login',
+            'User berhasil login ke sesi demo.',
+            $request->user(),
+            ['email' => $request->user()?->email],
+            $request->ip()
+        );
 
         return redirect()->intended(route('dashboard'));
     }
