@@ -1,5 +1,35 @@
 @php
-  $menuItems = config('simpeg_menu', []);
+  $rawMenu = config('simpeg_menu', []);
+  $user = auth()->user();
+
+  $canSeeItem = static function (array $item) use ($user): bool {
+      $permission = $item['permission'] ?? null;
+      if ($permission === null) {
+          return true;
+      }
+
+      return $user !== null && $user->hasPermission($permission);
+  };
+
+  // Filter items and drop section headers that have no visible items after them.
+  $visibleMenu = [];
+  $pendingHeader = null;
+  foreach ($rawMenu as $entry) {
+      if (isset($entry['header'])) {
+          $pendingHeader = $entry;
+          continue;
+      }
+
+      if (! $canSeeItem($entry)) {
+          continue;
+      }
+
+      if ($pendingHeader !== null) {
+          $visibleMenu[] = $pendingHeader;
+          $pendingHeader = null;
+      }
+      $visibleMenu[] = $entry;
+  }
 @endphp
 
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
@@ -38,7 +68,7 @@
         data-accordion="false"
         id="navigation"
       >
-        @foreach ($menuItems as $item)
+        @foreach ($visibleMenu as $item)
           @if (isset($item['header']))
             <li class="nav-header">{{ $item['header'] }}</li>
             @continue

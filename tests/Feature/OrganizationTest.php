@@ -10,6 +10,7 @@ use App\Models\Position;
 use App\Models\User;
 use Database\Seeders\DemoUserSeeder;
 use Database\Seeders\OrganizationSeeder;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -40,7 +41,7 @@ class OrganizationTest extends TestCase
 
     public function test_authenticated_user_can_view_and_create_organization_entities(): void
     {
-        $this->seed([DemoUserSeeder::class, OrganizationSeeder::class]);
+        $this->seed([DemoUserSeeder::class, RbacSeeder::class, OrganizationSeeder::class]);
         $user = User::where('email', 'admin@simpeg-irnis.test')->firstOrFail();
         $company = Company::firstOrFail();
 
@@ -73,7 +74,8 @@ class OrganizationTest extends TestCase
 
     public function test_branch_creation_validates_required_fields(): void
     {
-        $user = User::factory()->create();
+        $this->seed([DemoUserSeeder::class, RbacSeeder::class]);
+        $user = User::where('email', 'admin@simpeg-irnis.test')->firstOrFail();
 
         $this->actingAs($user)
             ->from('/organization/branches')

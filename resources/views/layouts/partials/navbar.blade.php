@@ -107,7 +107,9 @@
             />
             <p>
               {{ auth()->check() ? auth()->user()->name : 'Guest Mode' }}
-              <small>{{ auth()->check() ? auth()->user()->email : 'Belum login' }}</small>
+              <small>
+                {{ auth()->check() ? auth()->user()->primaryRoleName() . ' · ' . auth()->user()->email : 'Belum login' }}
+              </small>
             </p>
           </li>
           <li class="user-footer">

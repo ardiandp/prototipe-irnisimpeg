@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P02 — Autentikasi, Role, Permission, dan Organisasi
-- **Current Task:** P02-T03 — RBAC
+- **Current Task:** P02-T04 — Pembatasan data
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 33%
+- **Overall Progress:** 37%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `9057fde` (`P02-T01`)
+- **Last Commit:** `18ee9a8` (`P02-T02`)
 
 ## Keputusan Tetap
 
@@ -50,11 +50,28 @@
 | P01-T02 | Komponen navigasi | DONE | `artisan test` (3/3 pass, 15 assertions) | `02d6c58` |
 | P01-T03 | Komponen UI reusable | DONE | `artisan test` (4/4 pass, 22 assertions) | `bc80eb1` |
 | P02-T01 | Autentikasi demo | DONE | `db:seed` & `artisan test` (10/10 pass) | `9057fde` |
-| P02-T02 | Struktur organisasi | DONE | `migrate`, `db:seed`, `artisan test` (14/14 pass) | Pending commit |
+| P02-T02 | Struktur organisasi | DONE | `migrate`, `db:seed`, `artisan test` (14/14 pass) | `18ee9a8` |
+| P02-T03 | RBAC | DONE | `migrate`, `db:seed`, `artisan test` (17/17 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P02-T03 — RBAC
+- Status: DONE
+- Tujuan: mengimplementasikan role, permission, mapping role-permission, middleware/gate, serta filter menu sidebar berdasarkan permission.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000002_create_rbac_tables.php` (`roles`, `permissions`, `role_has_permissions`, `user_has_roles`).
+  - Membuat model `Role`, `Permission`, dan menambahkan relasi serta helper `hasRole`, `hasPermission`, `primaryRoleName` pada `User.php`.
+  - Membuat middleware `app/Http/Middleware/EnsurePermission.php` (alias `permission` di `bootstrap/app.php`) dan `Gate::before` di `AppServiceProvider.php`.
+  - Membuat `database/seeders/RbacSeeder.php` (8 role, seluruh permission modul, mapping role-permission, serta assignment ke 8 akun demo) dan memanggilnya dari `DatabaseSeeder.php`.
+  - Memperbarui `sidebar.blade.php` (filter item & header berdasarkan permission), `navbar.blade.php` (tampil role aktif), dan melindungi route `/organization/*` di `routes/web.php`.
+  - Menambahkan `tests/Feature/RbacTest.php` dan memperbarui `tests/Feature/OrganizationTest.php`.
+- File yang dibuat/diubah: migration RBAC, `Role.php`, `Permission.php`, `User.php`, `EnsurePermission.php`, `bootstrap/app.php`, `AppServiceProvider.php`, `RbacSeeder.php`, `DatabaseSeeder.php`, `sidebar.blade.php`, `navbar.blade.php`, `routes/web.php`, `RbacTest.php`, `OrganizationTest.php`.
+- Test/command: `php.exe artisan migrate --force`, `php.exe artisan db:seed`, `php.exe artisan test` (unsandboxed) -> `17 passed (92 assertions)` in `3274ms`.
+- Hasil: Role, permission, proteksi route, Gate, dan menu sidebar berbasis RBAC berjalan sesuai PRD.
+- Acceptance criteria: Role, permission, mapping, middleware/gate, dan filter menu tersedia dan teruji.
+- Commit: Akan di-commit pada langkah ini (`[P02-T03]`).
 
 ### P02-T02 — Struktur organisasi
 - Status: DONE
@@ -194,6 +211,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P01-T03 | `php.exe artisan test` | PASS (4/4) | 4 tests, 22 assertions (komponen UI reusable + `/dashboard`) |
 | 2026-11-29 | P02-T01 | `php.exe artisan db:seed` & `php.exe artisan test` | PASS (10/10) | 10 tests, 43 assertions (auth, proteksi route, seeder 8 akun demo) |
 | 2026-11-29 | P02-T02 | `migrate`, `db:seed`, `artisan test` | PASS (14/14) | 14 tests, 68 assertions (struktur organisasi & hierarki) |
+| 2026-11-29 | P02-T03 | `migrate`, `db:seed`, `artisan test` | PASS (17/17) | 17 tests, 92 assertions (RBAC roles, permissions, 403, menu) |
 
 ## Commit Log
 
@@ -206,6 +224,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P01-T02 | `02d6c58` | `feat(nav): add AdminLTE 4 navigation partials and menu config [P01-T02]` |
 | P01-T03 | `bc80eb1` | `feat(ui): add reusable AdminLTE 4 components and dashboard placeholder [P01-T03]` |
 | P02-T01 | `9057fde` | `feat(auth): implement demo authentication and user seeder [P02-T01]` |
+| P02-T02 | `18ee9a8` | `feat(org): implement organization structure, hierarchy, and seeder [P02-T02]` |
 
 ## Known Issues / Blockers
 
@@ -213,7 +232,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P02-T03 — RBAC.
+P02-T04 — Pembatasan data.
 
 ## Cara Memperbarui File Ini
 

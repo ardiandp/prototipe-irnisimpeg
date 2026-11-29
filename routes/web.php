@@ -21,14 +21,17 @@ Route::middleware('auth')->group(function () {
     })->name('dashboard');
 
     Route::prefix('organization')->name('organization.')->group(function () {
-        Route::get('/branches', [BranchController::class, 'index'])->name('branches.index');
-        Route::post('/branches', [BranchController::class, 'store'])->name('branches.store');
+        Route::middleware('permission:organization.view')->group(function () {
+            Route::get('/branches', [BranchController::class, 'index'])->name('branches.index');
+            Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
+            Route::get('/positions', [PositionController::class, 'index'])->name('positions.index');
+        });
 
-        Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
-        Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');
-
-        Route::get('/positions', [PositionController::class, 'index'])->name('positions.index');
-        Route::post('/positions', [PositionController::class, 'store'])->name('positions.store');
+        Route::middleware('permission:organization.manage')->group(function () {
+            Route::post('/branches', [BranchController::class, 'store'])->name('branches.store');
+            Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');
+            Route::post('/positions', [PositionController::class, 'store'])->name('positions.store');
+        });
     });
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
