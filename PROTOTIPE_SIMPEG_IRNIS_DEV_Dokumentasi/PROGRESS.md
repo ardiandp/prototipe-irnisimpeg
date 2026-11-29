@@ -73,11 +73,43 @@
 | P06-T02 | Penugasan shift | DONE | `migrate` & `artisan test` (69/69 pass) | `952c122` |
 | P06-T03 | Attendance record dan check-in/check-out demo | DONE | `migrate` & `artisan test` (72/72 pass) | `f98c0ee` |
 | P06-T04 | Koreksi absensi | DONE | `migrate` & `artisan test` (74/74 pass) | `d08b5be` |
-| P06-T05 | Leave type dan saldo cuti demo | DONE | `migrate` & `artisan test` (76/76 pass) | `939c792` |
+| P06-T05 | Leave type dan saldo cuti demo | DONE | `migrate` & `artisan test` (76/76 pass) | `247737d` |
+| P06-T06 | Leave request dan approval | DONE | `migrate` & `artisan test` (77/77 pass) | `c759202` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P06-T06 — Leave request dan approval
+- Status: DONE
+- Tujuan: Menyediakan alur pengajuan permohonan cuti / izin oleh pegawai, perhitungan durasi hari kerja (otomatis exclude akhir pekan), integrasi approval workflow berjenjang, pemotongan otomatis saldo cuti tahunan, dan auto-generate status presensi `on_leave` pada hari-hari cuti begitu disetujui.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000019_create_leave_requests_table.php` untuk tabel `leave_requests`.
+  - Membuat model `LeaveRequest` dengan relasi `employee()`, `leaveType()`, `requester()`, dan morph `approvalRequest()`.
+  - Membuat Form Request `StoreLeaveRequestRequest` dengan validasi rentang tanggal dan file lampiran bukti.
+  - Membuat controller `App\Http\Controllers\Leave\LeaveRequestController` yang menangani listing permohonan cuti dan pengajuan cuti baru yang diteruskan ke `ApprovalWorkflowService::submit()` dan pencatatan audit log `leave.submitted`.
+  - Memperbarui `ApprovalWorkflowService::decide()` sehingga saat permohonan cuti disetujui (`STATUS_APPROVED`):
+    - Status pengajuan cuti berubah menjadi `approved`.
+    - Saldo cuti pegawai pada tahun berjalan terpotong sesuai durasi hari kerja (`used_balance` bertambah, `remaining_balance` berkurang).
+    - Menghasilkan record presensi berstatus `on_leave` pada seluruh hari kerja dalam rentang tanggal cuti.
+  - Merancang UI responsif AdminLTE 4 di `resources/views/leaves/requests/index.blade.php` lengkap dengan form collapsible pengajuan cuti baru, filter status/departemen/pegawai, dan tabel riwayat permohonan beserta catatan approval.
+  - Menghubungkan rute `/leaves` dan `/leaves/requests` pada `routes/web.php` dan submenu navigasi pada `config/simpeg_menu.php`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/LeaveRequestWorkflowTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000019_create_leave_requests_table.php`
+  - `app/Models/LeaveRequest.php`
+  - `app/Models/Employee.php`
+  - `app/Services/ApprovalWorkflowService.php`
+  - `app/Http/Requests/Leave/StoreLeaveRequestRequest.php`
+  - `app/Http/Controllers/Leave/LeaveRequestController.php`
+  - `resources/views/leaves/requests/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/LeaveRequestWorkflowTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=LeaveRequestWorkflowTest` (1/1 passed) & `artisan test` (77/77 passed, 434 assertions) in 13020ms.
+- Hasil: Pengajuan cuti terkirim ke atasan/HR, approval otomatis memotong saldo cuti dan menandai log kehadiran sebagai 'on_leave', dan audit log tercatat rapi.
+- Acceptance criteria: Alur pengajuan cuti dan approval workflow berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P06-T06]`).
 
 ### P06-T05 — Leave type dan saldo cuti demo
 - Status: DONE

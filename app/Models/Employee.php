@@ -136,6 +136,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeLeaveBalance::class);
     }
 
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class)->orderByDesc('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

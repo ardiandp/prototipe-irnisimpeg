@@ -135,6 +135,46 @@ class ApprovalWorkflowService
                     $att->notes = ($att->notes ? $att->notes . ' | ' : '') . 'Koreksi Disetujui: ' . $req->reason;
                     $att->save();
                 }
+            } elseif ($req instanceof \App\Models\LeaveRequest) {
+                $req->update(['status' => $decision]);
+                if ($decision === ApprovalRequest::STATUS_APPROVED) {
+                    // Potong saldo cuti jika cuti mengurangi kuota (is_paid)
+                    $year = $req->start_date->year;
+                    $balance = \App\Models\EmployeeLeaveBalance::firstOrCreate(
+                        [
+                            'employee_id' => $req->employee_id,
+                            'leave_type_id' => $req->leave_type_id,
+                            'year' => $year,
+                        ],
+                        [
+                            'beginning_balance' => $req->leaveType?->default_quota ?? 12,
+                            'used_balance' => 0,
+                            'remaining_balance' => $req->leaveType?->default_quota ?? 12,
+                        ]
+                    );
+
+                    $balance->used_balance += $req->duration_days;
+                    $balance->remaining_balance = max(0, $balance->beginning_balance - $balance->used_balance);
+                    $balance->save();
+
+                    // Generate record presensi berstatus 'on_leave' untuk rentang tanggal cuti
+                    $period = \Carbon\CarbonPeriod::create($req->start_date, $req->end_date);
+                    foreach ($period as $date) {
+                        if ($date->isWeekend()) {
+                            continue; // lewati akhir pekan
+                        }
+                        \App\Models\AttendanceRecord::updateOrCreate(
+                            [
+                                'employee_id' => $req->employee_id,
+                                'attendance_date' => $date->toDateString(),
+                            ],
+                            [
+                                'status' => 'on_leave',
+                                'notes' => 'Cuti Disetujui: ' . $req->leaveType?->name . ' (' . $req->reason . ')',
+                            ]
+                        );
+                    }
+                }
             }
         }
 

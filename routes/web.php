@@ -13,6 +13,7 @@ use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Attendance\AttendanceCorrectionController;
 use App\Http\Controllers\Attendance\ShiftController;
 use App\Http\Controllers\Attendance\ShiftScheduleController;
+use App\Http\Controllers\Leave\LeaveRequestController;
 use App\Http\Controllers\Leave\LeaveTypeController;
 use App\Http\Controllers\Offboarding\OffboardingController;
 use App\Http\Controllers\Onboarding\OnboardingController;
@@ -125,7 +126,9 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('leaves')->name('leaves.')->group(function () {
         Route::middleware('permission:leave.view')->group(function () {
+            Route::get('/', [LeaveRequestController::class, 'index'])->name('requests.index');
             Route::get('/types', [LeaveTypeController::class, 'index'])->name('types.index');
+            Route::post('/requests', [LeaveRequestController::class, 'store'])->name('requests.store');
         });
 
         Route::middleware('permission:leave.manage')->group(function () {

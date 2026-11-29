@@ -100,6 +100,7 @@ return [
         'active' => ['leaves*'],
         'permission' => 'leave.view',
         'children' => [
+            ['label' => 'Permohonan Cuti', 'route' => 'leaves.requests.index', 'active' => ['leaves', 'leaves/requests*']],
             ['label' => 'Jenis & Saldo Cuti', 'route' => 'leaves.types.index', 'active' => ['leaves/types*']],
         ],
     ],
