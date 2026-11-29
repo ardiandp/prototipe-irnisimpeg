@@ -15,8 +15,15 @@ class LayoutTest extends TestCase
         $response->assertSee('theme/adminlte/dist/css/adminlte.min.css', false);
         $response->assertSee('theme/adminlte/dist/js/adminlte.min.js', false);
         $response->assertSee('app-wrapper', false);
+        $response->assertSee('app-header', false);
+        $response->assertSee('app-sidebar', false);
+        $response->assertSee('app-footer', false);
+        $response->assertSee('nav-link active', false);
+        $response->assertSee('SIMPEG IRNIS', false);
 
         $this->assertTrue(File::exists(public_path('theme/adminlte/dist/css/adminlte.min.css')));
         $this->assertTrue(File::exists(public_path('theme/adminlte/dist/js/adminlte.min.js')));
+        $this->assertTrue(File::exists(public_path('theme/adminlte/dist/assets/img/AdminLTELogo.png')));
+        $this->assertTrue(File::exists(public_path('theme/adminlte/dist/assets/img/avatar5.png')));
     }
 }

@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P01 — Integrasi Layout AdminLTE 4
-- **Current Task:** P01-T02 — Komponen navigasi
+- **Current Task:** P01-T03 — Komponen UI reusable
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 16%
+- **Overall Progress:** 20%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `d52aa69` (`P00-T03`)
+- **Last Commit:** `9cfec3a` (`P01-T01`)
 
 ## Keputusan Tetap
 
@@ -46,11 +46,27 @@
 | P00-T01 | Audit kondisi proyek | DONE | Audit CLI/file selesai | `aab49a3` |
 | P00-T02 | Audit AdminLTE 4 existing | DONE | Inspeksi `public/theme/adminlte` selesai | `804c800` |
 | P00-T03 | Baseline aplikasi dan database | DONE | `migrate:status` & `artisan test` (2/2 pass) | `d52aa69` |
-| P01-T01 | Layout utama | DONE | `artisan test` (3/3 pass) | Pending commit |
+| P01-T01 | Layout utama | DONE | `artisan test` (3/3 pass) | `9cfec3a` |
+| P01-T02 | Komponen navigasi | DONE | `artisan test` (3/3 pass, 15 assertions) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P01-T02 — Komponen navigasi
+- Status: DONE
+- Tujuan: menyediakan komponen navigasi AdminLTE 4 (sidebar, navbar, footer, breadcrumb, flash message, active menu, dan struktur menu).
+- Implementasi:
+  - Membuat konfigurasi menu `config/simpeg_menu.php` untuk seluruh kelompok modul prototipe dengan dukungan pola active route/URL dan key `permission` untuk RBAC di `P02`.
+  - Membuat `resources/views/layouts/partials/navbar.blade.php` (toggle sidebar, fullscreen, color mode light/dark/auto, user menu dropdown).
+  - Membuat `resources/views/layouts/partials/sidebar.blade.php` (brand logo, sidebar search, treeview menu, active state otomatis, badge `Soon` untuk route yang belum dibuat).
+  - Membuat `resources/views/layouts/partials/footer.blade.php`, `flash.blade.php`, dan komponen Blade `resources/views/components/breadcrumb.blade.php`.
+  - Memperbarui `resources/views/welcome.blade.php` dan `tests/Feature/LayoutTest.php`.
+- File yang dibuat/diubah: `config/simpeg_menu.php`, `resources/views/layouts/partials/navbar.blade.php`, `resources/views/layouts/partials/sidebar.blade.php`, `resources/views/layouts/partials/footer.blade.php`, `resources/views/layouts/partials/flash.blade.php`, `resources/views/components/breadcrumb.blade.php`, `resources/views/welcome.blade.php`, `tests/Feature/LayoutTest.php`.
+- Test/command: `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `3 passed (15 assertions)` in `2733ms`.
+- Hasil: Seluruh komponen navigasi terintegrasi dengan AdminLTE 4 dan tidak ada error rendering.
+- Acceptance criteria: Sidebar, navbar, footer, breadcrumb, flash message, dan struktur active menu tersedia.
+- Commit: Akan di-commit pada langkah ini (`[P01-T02]`).
 
 ### P01-T01 — Layout utama
 - Status: DONE
@@ -127,6 +143,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P00-T03 | `php.exe artisan migrate:status` | PASS | 3 migrasi bawaan berstatus `Ran` |
 | 2026-11-29 | P00-T03 | `php.exe artisan test` | PASS (2/2) | 2 tests, 2 assertions (unsandboxed karena `is_readable` di sandbox Windows) |
 | 2026-11-29 | P01-T01 | `php.exe artisan test` | PASS (3/3) | 3 tests, 8 assertions (`ExampleTest` + `LayoutTest`) |
+| 2026-11-29 | P01-T02 | `php.exe artisan test` | PASS (3/3) | 3 tests, 15 assertions (navigasi, sidebar, navbar, footer, asset lokal) |
 
 ## Commit Log
 
@@ -135,6 +152,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P00-T01 | `aab49a3` | `chore(audit): record initial project audit [P00-T01]` |
 | P00-T02 | `804c800` | `docs(audit): record AdminLTE 4 asset audit [P00-T02]` |
 | P00-T03 | `d52aa69` | `docs(baseline): verify baseline migrations and tests [P00-T03]` |
+| P01-T01 | `9cfec3a` | `feat(layout): integrate AdminLTE 4 master layouts [P01-T01]` |
 
 ## Known Issues / Blockers
 
@@ -142,7 +160,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P01-T02 — Komponen navigasi.
+P01-T03 — Komponen UI reusable.
 
 ## Cara Memperbarui File Ini
 

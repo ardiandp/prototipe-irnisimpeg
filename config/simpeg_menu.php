@@ -1,0 +1,170 @@
+<?php
+
+return [
+    [
+        'header' => 'UTAMA',
+    ],
+    [
+        'label' => 'Dashboard',
+        'icon' => 'bi bi-speedometer2',
+        'route' => 'dashboard',
+        'fallback_url' => '/',
+        'active' => ['/', 'dashboard*'],
+        'permission' => null,
+    ],
+    [
+        'label' => 'Approval Inbox',
+        'icon' => 'bi bi-check2-square',
+        'route' => 'approvals.index',
+        'active' => ['approvals*'],
+        'permission' => 'approval.view',
+    ],
+    [
+        'label' => 'Employee Self Service',
+        'icon' => 'bi bi-person-badge',
+        'route' => 'ess.index',
+        'active' => ['ess*'],
+        'permission' => 'ess.view',
+    ],
+    [
+        'header' => 'ORGANISASI & PEGAWAI',
+    ],
+    [
+        'label' => 'Organisasi',
+        'icon' => 'bi bi-diagram-3',
+        'active' => ['organization*'],
+        'permission' => 'organization.view',
+        'children' => [
+            ['label' => 'Perusahaan & Cabang', 'route' => 'organization.branches.index', 'active' => ['organization/branches*']],
+            ['label' => 'Departemen', 'route' => 'organization.departments.index', 'active' => ['organization/departments*']],
+            ['label' => 'Jabatan & Grade', 'route' => 'organization.positions.index', 'active' => ['organization/positions*']],
+        ],
+    ],
+    [
+        'label' => 'Master Pegawai',
+        'icon' => 'bi bi-people',
+        'route' => 'employees.index',
+        'active' => ['employees*'],
+        'permission' => 'employee.view',
+    ],
+    [
+        'header' => 'TALENTA & SIKLUS KERJA',
+    ],
+    [
+        'label' => 'Rekrutmen',
+        'icon' => 'bi bi-briefcase',
+        'route' => 'recruitment.index',
+        'active' => ['recruitment*'],
+        'permission' => 'recruitment.view',
+    ],
+    [
+        'label' => 'Onboarding & Offboarding',
+        'icon' => 'bi bi-door-open',
+        'active' => ['onboarding*', 'offboarding*'],
+        'permission' => 'onboarding.view',
+        'children' => [
+            ['label' => 'Onboarding', 'route' => 'onboarding.index', 'active' => ['onboarding*']],
+            ['label' => 'Offboarding', 'route' => 'offboarding.index', 'active' => ['offboarding*']],
+        ],
+    ],
+    [
+        'header' => 'WAKTU & KEHADIRAN',
+    ],
+    [
+        'label' => 'Shift & Jadwal',
+        'icon' => 'bi bi-calendar-week',
+        'route' => 'shifts.index',
+        'active' => ['shifts*'],
+        'permission' => 'shift.view',
+    ],
+    [
+        'label' => 'Presensi',
+        'icon' => 'bi bi-clock-history',
+        'route' => 'attendance.index',
+        'active' => ['attendance*'],
+        'permission' => 'attendance.view',
+    ],
+    [
+        'label' => 'Cuti & Izin',
+        'icon' => 'bi bi-calendar-check',
+        'route' => 'leaves.index',
+        'active' => ['leaves*'],
+        'permission' => 'leave.view',
+    ],
+    [
+        'label' => 'Lembur',
+        'icon' => 'bi bi-hourglass-split',
+        'route' => 'overtime.index',
+        'active' => ['overtime*'],
+        'permission' => 'overtime.view',
+    ],
+    [
+        'header' => 'PENGEMBANGAN & KARIER',
+    ],
+    [
+        'label' => 'Kinerja (Performance)',
+        'icon' => 'bi bi-graph-up-arrow',
+        'route' => 'performance.index',
+        'active' => ['performance*'],
+        'permission' => 'performance.view',
+    ],
+    [
+        'label' => 'Pelatihan (Training)',
+        'icon' => 'bi bi-mortarboard',
+        'route' => 'training.index',
+        'active' => ['training*'],
+        'permission' => 'training.view',
+    ],
+    [
+        'label' => 'Mutasi & Karier',
+        'icon' => 'bi bi-arrow-left-right',
+        'route' => 'career.index',
+        'active' => ['career*'],
+        'permission' => 'career.view',
+    ],
+    [
+        'header' => 'KEPATUHAN & ASET',
+    ],
+    [
+        'label' => 'Dokumen Pegawai',
+        'icon' => 'bi bi-folder2-open',
+        'route' => 'documents.index',
+        'active' => ['documents*'],
+        'permission' => 'document.view',
+    ],
+    [
+        'label' => 'Disiplin',
+        'icon' => 'bi bi-exclamation-triangle',
+        'route' => 'discipline.index',
+        'active' => ['discipline*'],
+        'permission' => 'discipline.view',
+    ],
+    [
+        'label' => 'Aset Perusahaan',
+        'icon' => 'bi bi-laptop',
+        'route' => 'assets.index',
+        'active' => ['assets*'],
+        'permission' => 'asset.view',
+    ],
+    [
+        'header' => 'LAPORAN & SISTEM',
+    ],
+    [
+        'label' => 'Laporan',
+        'icon' => 'bi bi-file-earmark-bar-graph',
+        'route' => 'reports.index',
+        'active' => ['reports*'],
+        'permission' => 'report.view',
+    ],
+    [
+        'label' => 'Administrasi Sistem',
+        'icon' => 'bi bi-gear',
+        'active' => ['admin*'],
+        'permission' => 'admin.view',
+        'children' => [
+            ['label' => 'Pengguna & Role', 'route' => 'admin.users.index', 'active' => ['admin/users*', 'admin/roles*']],
+            ['label' => 'Audit Log', 'route' => 'admin.audit-logs.index', 'active' => ['admin/audit-logs*']],
+            ['label' => 'Pengaturan Demo', 'route' => 'admin.settings.index', 'active' => ['admin/settings*']],
+        ],
+    ],
+];
