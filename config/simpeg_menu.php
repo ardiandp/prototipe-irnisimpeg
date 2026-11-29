@@ -77,9 +77,12 @@ return [
     [
         'label' => 'Shift & Jadwal',
         'icon' => 'bi bi-calendar-week',
-        'route' => 'shifts.index',
         'active' => ['shifts*'],
         'permission' => 'shift.view',
+        'children' => [
+            ['label' => 'Master Shift & Libur', 'route' => 'shifts.index', 'active' => ['shifts']],
+            ['label' => 'Roster & Jadwal Kerja', 'route' => 'shifts.roster.index', 'active' => ['shifts/roster*']],
+        ],
     ],
     [
         'label' => 'Presensi',

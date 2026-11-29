@@ -121,6 +121,11 @@ class Employee extends Model
         return $this->hasMany(OffboardingChecklist::class)->orderByDesc('id');
     }
 
+    public function shiftSchedules(): HasMany
+    {
+        return $this->hasMany(EmployeeShiftSchedule::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

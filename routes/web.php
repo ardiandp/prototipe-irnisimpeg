@@ -10,6 +10,7 @@ use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
 use App\Http\Controllers\Attendance\ShiftController;
+use App\Http\Controllers\Attendance\ShiftScheduleController;
 use App\Http\Controllers\Offboarding\OffboardingController;
 use App\Http\Controllers\Onboarding\OnboardingController;
 use App\Http\Controllers\Recruitment\CandidateController;
@@ -96,12 +97,14 @@ Route::middleware('auth')->group(function () {
     Route::prefix('shifts')->name('shifts.')->group(function () {
         Route::middleware('permission:shift.view')->group(function () {
             Route::get('/', [ShiftController::class, 'index'])->name('index');
+            Route::get('/roster', [ShiftScheduleController::class, 'index'])->name('roster.index');
         });
 
         Route::middleware('permission:shift.manage')->group(function () {
             Route::post('/', [ShiftController::class, 'store'])->name('store');
             Route::patch('/{shift}/toggle', [ShiftController::class, 'toggleStatus'])->name('toggle');
             Route::post('/holidays', [ShiftController::class, 'storeHoliday'])->name('holidays.store');
+            Route::post('/roster/assign', [ShiftScheduleController::class, 'assign'])->name('roster.assign');
         });
     });
 

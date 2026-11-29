@@ -69,11 +69,40 @@
 | P05-T04 | Candidate hired menjadi employee | DONE | `migrate` & `artisan test` (57/57 pass) | `10c19a0` |
 | P05-T05 | Onboarding checklist | DONE | `migrate` & `artisan test` (60/60 pass) | `0ed30a5` |
 | P05-T06 | Offboarding checklist dan exit record | DONE | `migrate` & `artisan test` (63/63 pass) | `8c70ab3` |
-| P06-T01 | Master shift dan kalender jadwal | DONE | `migrate` & `artisan test` (66/66 pass) | `920b3e3` |
+| P06-T01 | Master shift dan kalender jadwal | DONE | `migrate` & `artisan test` (66/66 pass) | `5e02b23` |
+| P06-T02 | Penugasan shift | DONE | `migrate` & `artisan test` (69/69 pass) | `2dda474` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P06-T02 — Penugasan shift
+- Status: DONE
+- Tujuan: Menyediakan antarmuka matriks roster mingguan dan fasilitas penugasan shift massal ke pegawai per periode rentang tanggal, filter hari kerja (Senin-Jumat atau kustom), penetapan hari libur kerja/off roster, serta pencatatan audit log penugasan jadwal.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000015_create_employee_shift_schedules_table.php` untuk tabel `employee_shift_schedules` dengan unique constraint ganda `[employee_id, schedule_date]`.
+  - Membuat model `EmployeeShiftSchedule` dan menghubungkan relasi `Employee::shiftSchedules()`.
+  - Membuat Form Request `AssignShiftScheduleRequest` dengan validasi rentang tanggal, array pegawai, opsi hari libur (`is_day_off`), dan filter hari dalam sepekan (`days_of_week`).
+  - Membuat controller `App\Http\Controllers\Attendance\ShiftScheduleController`:
+    - `index`: Menyajikan matriks jadwal mingguan (7 hari) pegawai per departemen dengan badge kode shift dan indikator OFF / Libur akhir pekan.
+    - `assign`: Mengiterasi periode tanggal dan menugaskan shift/off secara massal dalam transaksi DB, lalu mencatat audit log `shift.schedule_assigned`.
+  - Merancang UI AdminLTE 4 di `resources/views/shifts/roster.blade.php` lengkap dengan kontrol navigasi awal pekan, filter departemen, formulir penugasan massal collapsible, dan tabel matriks interaktif.
+  - Memperbarui menu sidebar `config/simpeg_menu.php` dengan submenu 'Master Shift & Libur' dan 'Roster & Jadwal Kerja'.
+  - Menambahkan pengujian komprehensif di `tests/Feature/ShiftRosterTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000015_create_employee_shift_schedules_table.php`
+  - `app/Models/EmployeeShiftSchedule.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Shift/AssignShiftScheduleRequest.php`
+  - `app/Http/Controllers/Attendance/ShiftScheduleController.php`
+  - `resources/views/shifts/roster.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/ShiftRosterTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=ShiftRosterTest` (3/3 passed) & `artisan test` (69/69 passed, 393 assertions) in 10587ms.
+- Hasil: Penugasan roster shift mingguan berjalan lancar, visualisasi matriks jadwal per pegawai informatif, dan otorisasi RBAC terjaga.
+- Acceptance criteria: Fitur roster mingguan dan penugasan shift massal berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P06-T02]`).
 
 ### P06-T01 — Master shift dan kalender jadwal
 - Status: DONE
