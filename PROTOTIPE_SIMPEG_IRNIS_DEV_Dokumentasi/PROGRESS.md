@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P06 — Attendance, Shift, Leave, dan Overtime (COMPLETED) -> Menuju P07
-- **Current Task:** P06-T08 — Seeder 2–3 bulan transaksi waktu
+- **Current Phase:** P07 — Performance, Training, Career, Organization
+- **Current Task:** P07-T01 — Periode dan indikator kinerja
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 85%
+- **Overall Progress:** 88%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `65fa4e7` (`P06-T08`)
+- **Last Commit:** `94c541b` (`P07-T01`)
 
 ## Keputusan Tetap
 
@@ -33,7 +33,7 @@
 | P04 | Workflow, Approval, Notifikasi, dan Audit | DONE |
 | P05 | Recruitment, Onboarding, Offboarding | DONE |
 | P06 | Attendance, Shift, Leave, dan Overtime | DONE |
-| P07 | Performance, Training, Career, Organization | TODO |
+| P07 | Performance, Training, Career, Organization | IN_PROGRESS |
 | P08 | Dokumen, Disiplin, dan Aset | TODO |
 | P09 | ESS, Dashboard, dan Laporan | TODO |
 | P10 | System Administration dan Data Demo Terpadu | TODO |
@@ -76,7 +76,52 @@
 | P06-T05 | Leave type dan saldo cuti demo | DONE | `migrate` & `artisan test` (76/76 pass) | `247737d` |
 | P06-T06 | Leave request dan approval | DONE | `migrate` & `artisan test` (77/77 pass) | `fd31ed5` |
 | P06-T07 | Overtime request, approval, dan rekap | DONE | `migrate` & `artisan test` (78/78 pass) | `f40c7aa` |
-| P06-T08 | Seeder 2–3 bulan transaksi waktu | DONE | `db:seed` & `artisan test` (80/80 pass) | `65fa4e7` |
+| P06-T08 | Seeder 2–3 bulan transaksi waktu | DONE | `db:seed` & `artisan test` (80/80 pass) | `9c862a0` |
+| P07-T01 | Periode dan indikator kinerja | DONE | `migrate`, `db:seed`, `artisan test` (87/87 pass) | `94c541b` |
+
+Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
+
+## Current Task Detail
+
+### P07-T01 — Periode dan indikator kinerja
+- Status: DONE
+- Tujuan: Menyediakan manajemen siklus periode evaluasi kinerja (performance periods) dan katalog indikator kinerja/kompetensi (performance indicators/KPI) beserta penetapan bobot indikator ke periode evaluasi.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000021_create_performance_period_and_indicator_tables.php` untuk tabel `performance_periods`, `performance_indicators`, dan pivot `performance_period_indicators`.
+  - Membuat model `PerformancePeriod`, `PerformanceIndicator`, dan `PerformancePeriodIndicator` lengkap dengan konstanta jenis periode (`annual`, `semester`, `quarterly`), status (`draft`, `active`, `closed`), kategori KPI (`core`, `functional`, `behavioral`), unit pengukuran (`percentage`, `numeric`, `rating_scale`, `currency`), serta relasi `belongsToMany` pivot.
+  - Membuat Form Request `StorePerformancePeriodRequest`, `StorePerformanceIndicatorRequest`, dan `AssignPeriodIndicatorsRequest` terlindungi permission `performance.manage`.
+  - Menambahkan alokasi permission `performance.view` dan `performance.manage` ke role `hr_staff` pada `database/seeders/RbacSeeder.php`.
+  - Membuat controller `App\Http\Controllers\Performance\PerformancePeriodController`:
+    - `index`: Menyajikan ringkasan 4 kartu metrik (Total Periode, Periode Aktif, Total Indikator KPI, Rata-rata Bobot), filter dinamis, dan navigasi tab ganda untuk Periode Penilaian dan Katalog Indikator KPI.
+    - `storePeriod`: Pembuatan siklus evaluasi kinerja baru dengan pencatatan audit log `performance.period_created`.
+    - `updatePeriodStatus`: Pengubahan status periode (`draft` -> `active` -> `closed`) dengan pencatatan audit log `performance.period_status_updated`.
+    - `storeIndicator`: Pembuatan master KPI dengan kode unik, departemen target, unit, target nilai default, bobot rekomendasi, dan audit log `performance.indicator_created`.
+    - `toggleIndicatorStatus`: Toggle aktivasi indikator KPI dengan audit log `performance.indicator_status_toggled`.
+    - `assignIndicators`: Penugasan matriks indikator KPI ke periode penilaian tertentu dengan bobot spesifik per periode dan audit log `performance.indicators_assigned`.
+  - Merancang antarmuka responsif AdminLTE 4 di `resources/views/performance/periods/index.blade.php` lengkap dengan kartu ringkasan metrik, sistem tab navigasi, formulir collapsible penambahan periode & KPI, badge status, tabel rincian indikator collapsible, dan form penugasan KPI.
+  - Menghubungkan rute `/performance/periods/*` pada `routes/web.php` dan memperbarui menu navigasi `config/simpeg_menu.php` dengan submenu 'Periode & Indikator KPI' dan 'Penilaian Kinerja'.
+  - Membuat seeder `database/seeders/PerformancePeriodSeeder.php` yang mengisi data master KPI realistis lintas fungsi dan periode penilaian aktif 2026.
+  - Menambahkan pengujian komprehensif di `tests/Feature/PerformancePeriodAndIndicatorTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000021_create_performance_period_and_indicator_tables.php`
+  - `app/Models/PerformancePeriod.php`
+  - `app/Models/PerformanceIndicator.php`
+  - `app/Models/PerformancePeriodIndicator.php`
+  - `app/Http/Requests/Performance/StorePerformancePeriodRequest.php`
+  - `app/Http/Requests/Performance/StorePerformanceIndicatorRequest.php`
+  - `app/Http/Requests/Performance/AssignPeriodIndicatorsRequest.php`
+  - `app/Http/Controllers/Performance/PerformancePeriodController.php`
+  - `database/seeders/RbacSeeder.php`
+  - `database/seeders/PerformancePeriodSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `resources/views/performance/periods/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/PerformancePeriodAndIndicatorTest.php`
+- Test/command: `artisan migrate --force`, `artisan db:seed --class=PerformancePeriodSeeder`, `artisan test --filter=PerformancePeriodAndIndicatorTest` (7/7 passed, 30 assertions) & `artisan test` (87/87 passed, 504 assertions) in 36276ms.
+- Hasil: Siklus periode evaluasi dan katalog master indikator KPI berfungsi 100%, RBAC terlindungi, audit log tercatat akurat, dan AdminLTE 4 terintegrasi sempurna.
+- Acceptance criteria: Seluruh fitur periode dan indikator kinerja berfungsi 100%.
+- Commit: `94c541b` (`[P07-T01]`).
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 

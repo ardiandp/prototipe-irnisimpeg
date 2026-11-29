@@ -18,6 +18,7 @@ use App\Http\Controllers\Leave\LeaveRequestController;
 use App\Http\Controllers\Leave\LeaveTypeController;
 use App\Http\Controllers\Offboarding\OffboardingController;
 use App\Http\Controllers\Onboarding\OnboardingController;
+use App\Http\Controllers\Performance\PerformancePeriodController;
 use App\Http\Controllers\Recruitment\CandidateController;
 use App\Http\Controllers\Recruitment\CandidateInterviewController;
 use App\Http\Controllers\Recruitment\RecruitmentController;
@@ -143,6 +144,21 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:overtime.view')->group(function () {
             Route::get('/', [OvertimeController::class, 'index'])->name('index');
             Route::post('/', [OvertimeController::class, 'store'])->name('store');
+        });
+    });
+
+    Route::prefix('performance')->name('performance.')->group(function () {
+        Route::middleware('permission:performance.view')->group(function () {
+            Route::get('/', fn () => redirect()->route('performance.periods.index'))->name('index');
+            Route::get('/periods', [PerformancePeriodController::class, 'index'])->name('periods.index');
+        });
+
+        Route::middleware('permission:performance.manage')->group(function () {
+            Route::post('/periods', [PerformancePeriodController::class, 'storePeriod'])->name('periods.store');
+            Route::patch('/periods/{period}/status', [PerformancePeriodController::class, 'updatePeriodStatus'])->name('periods.status');
+            Route::post('/periods/{period}/indicators', [PerformancePeriodController::class, 'assignIndicators'])->name('periods.assign_indicators');
+            Route::post('/indicators', [PerformancePeriodController::class, 'storeIndicator'])->name('indicators.store');
+            Route::patch('/indicators/{indicator}/toggle', [PerformancePeriodController::class, 'toggleIndicatorStatus'])->name('indicators.toggle');
         });
     });
 
