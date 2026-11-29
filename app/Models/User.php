@@ -48,6 +48,11 @@ class User extends Authenticatable
         return $this->hasOne(Employee::class);
     }
 
+    public function appNotifications(): HasMany
+    {
+        return $this->hasMany(AppNotification::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
+
     /**
      * @param  string|array<int, string>  $roles
      */

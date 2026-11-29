@@ -4,6 +4,7 @@ use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeProfileController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
@@ -29,6 +30,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/approvals/{approvalRequest}/decide', [ApprovalInboxController::class, 'decide'])
         ->middleware('permission:approval.act')
         ->name('approvals.decide');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     Route::prefix('organization')->name('organization.')->group(function () {
         Route::middleware('permission:organization.view')->group(function () {

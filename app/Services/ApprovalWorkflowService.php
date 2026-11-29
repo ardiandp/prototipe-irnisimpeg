@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AppNotification;
 use App\Models\ApprovalRequest;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -34,7 +35,7 @@ class ApprovalWorkflowService
         $employee = $requester->employee;
         $approver = $explicitApprover ?? $this->resolveApproverForUser($requester);
 
-        return ApprovalRequest::create([
+        $approval = ApprovalRequest::create([
             'request_type' => $requestType,
             'requestable_type' => $requestable?->getMorphClass(),
             'requestable_id' => $requestable?->getKey(),
@@ -47,6 +48,19 @@ class ApprovalWorkflowService
             'approver_user_id' => $approver?->id,
             'submitted_at' => now(),
         ]);
+
+        if ($approver !== null) {
+            AppNotification::create([
+                'user_id' => $approver->id,
+                'type' => 'approval_submitted',
+                'title' => 'Pengajuan Approval Baru',
+                'message' => "{$requester->name} mengajukan: {$title}",
+                'url' => route('approvals.index'),
+                'created_at' => now(),
+            ]);
+        }
+
+        return $approval;
     }
 
     public function decide(
@@ -60,6 +74,21 @@ class ApprovalWorkflowService
             'approver_user_id' => $approval->approver_user_id ?? $actor->id,
             'decision_notes' => $notes,
             'decided_at' => now(),
+        ]);
+
+        $statusLabel = $decision === ApprovalRequest::STATUS_APPROVED ? 'Disetujui' : 'Ditolak';
+        $message = "Pengajuan \"{$approval->title}\" telah {$statusLabel} oleh {$actor->name}.";
+        if ($notes) {
+            $message .= " Catatan: {$notes}";
+        }
+
+        AppNotification::create([
+            'user_id' => $approval->requester_user_id,
+            'type' => 'approval_decided',
+            'title' => "Keputusan Approval: {$statusLabel}",
+            'message' => $message,
+            'url' => route('notifications.index'),
+            'created_at' => now(),
         ]);
 
         return $approval->fresh();

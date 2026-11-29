@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P04 — Workflow, Approval, Notifikasi, dan Audit
-- **Current Task:** P04-T03 — Notifikasi in-app
+- **Current Task:** P04-T04 — Audit log
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 70%
+- **Overall Progress:** 73%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `0672ed8` (`P04-T01`)
+- **Last Commit:** `bfa036e` (`P04-T02`)
 
 ## Keputusan Tetap
 
@@ -60,11 +60,26 @@
 | P03-T04 | Riwayat perubahan | DONE | `migrate` & `artisan test` (41/41 pass) | `bb4cb09` |
 | P03-T05 | Seeder pegawai | DONE | `db:seed` & `artisan test` (42/42 pass) | `159398d` |
 | P04-T01 | Model workflow sederhana | DONE | `migrate` & `artisan test` (43/43 pass) | `0672ed8` |
-| P04-T02 | Approval inbox | DONE | `artisan test` (45/45 pass, 289 assertions) | Pending commit |
+| P04-T02 | Approval inbox | DONE | `artisan test` (45/45 pass, 289 assertions) | `bfa036e` |
+| P04-T03 | Notifikasi in-app | DONE | `migrate` & `artisan test` (47/47 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P04-T03 — Notifikasi in-app
+- Status: DONE
+- Tujuan: menyediakan notifikasi in-app untuk pengajuan dan keputusan approval beserta status terbaca/belum terbaca.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000006_create_app_notifications_table.php` dan model `AppNotification.php` (`unread` scope, `markAsRead`).
+  - Menghubungkan `ApprovalWorkflowService` (`submit` & `decide`) agar otomatis mengirim notifikasi ke approver dan pemohon.
+  - Membuat `NotificationController.php` (`index`, `markAsRead`, `markAllRead`), view `resources/views/notifications/index.blade.php`, dan dropdown lonceng di `navbar.blade.php`.
+  - Menambahkan `tests/Feature/InAppNotificationTest.php`.
+- File yang dibuat/diubah: migration `app_notifications`, `AppNotification.php`, `User.php`, `ApprovalWorkflowService.php`, `NotificationController.php`, `notifications/index.blade.php`, `navbar.blade.php`, `routes/web.php`, `InAppNotificationTest.php`.
+- Test/command: `php.exe artisan migrate --force` & `php.exe artisan test` (unsandboxed) -> `47 passed (296 assertions)` in `13610ms`.
+- Hasil: Notifikasi in-app dan status terbaca/belum terbaca berfungsi dengan aman.
+- Acceptance criteria: Notifikasi pengajuan & keputusan tersedia dengan status terbaca/belum terbaca.
+- Commit: Akan di-commit pada langkah ini (`[P04-T03]`).
 
 ### P04-T02 — Approval inbox
 - Status: DONE
@@ -353,6 +368,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P03-T05 | `db:seed` & `artisan test` | PASS (42/42) | 42 tests, 270 assertions (125 pegawai dummy & idempotensi) |
 | 2026-11-29 | P04-T01 | `migrate` & `artisan test` | PASS (43/43) | 43 tests, 276 assertions (model workflow approval & resolusi approver) |
 | 2026-11-29 | P04-T02 | `php.exe artisan test` | PASS (45/45) | 45 tests, 289 assertions (Approval Inbox, validasi reject, RBAC) |
+| 2026-11-29 | P04-T03 | `migrate` & `artisan test` | PASS (47/47) | 47 tests, 296 assertions (notifikasi in-app & status terbaca) |
 
 ## Commit Log
 
@@ -375,6 +391,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P03-T04 | `bb4cb09` | `feat(employee): add change logs and safe deactivation without hard delete [P03-T04]` |
 | P03-T05 | `159398d` | `feat(employee): add idempotent 125-employee demo seeder [P03-T05]` |
 | P04-T01 | `0672ed8` | `feat(workflow): add simple approval workflow model and service [P04-T01]` |
+| P04-T02 | `bfa036e` | `feat(approval): implement approval inbox, decision validation, and RBAC [P04-T02]` |
 
 ## Known Issues / Blockers
 
@@ -382,7 +399,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P04-T03 — Notifikasi in-app.
+P04-T04 — Audit log.
 
 ## Cara Memperbarui File Ini
 

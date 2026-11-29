@@ -21,6 +21,40 @@
     </ul>
 
     <ul class="navbar-nav ms-auto">
+      @auth
+        @php
+          $navUnreadCount = auth()->user()->appNotifications()->unread()->count();
+          $navRecentNotifications = auth()->user()->appNotifications()->limit(5)->get();
+        @endphp
+        <!--begin::Notifications Dropdown Menu-->
+        <li class="nav-item dropdown">
+          <a class="nav-link" data-bs-toggle="dropdown" href="#" aria-label="Notifikasi">
+            <i class="bi bi-bell"></i>
+            @if ($navUnreadCount > 0)
+              <span class="navbar-badge badge text-bg-warning">{{ $navUnreadCount }}</span>
+            @endif
+          </a>
+          <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+            <span class="dropdown-item dropdown-header">{{ $navUnreadCount }} Notifikasi Belum Dibaca</span>
+            <div class="dropdown-divider"></div>
+            @forelse ($navRecentNotifications as $notif)
+              <a href="{{ route('notifications.index') }}" class="dropdown-item {{ $notif->isRead() ? 'text-muted' : 'fw-semibold' }}">
+                <i class="bi bi-info-circle me-2"></i>
+                <span class="text-truncate d-inline-block" style="max-width: 190px; vertical-align: bottom;">
+                  {{ $notif->title }}
+                </span>
+              </a>
+              <div class="dropdown-divider"></div>
+            @empty
+              <span class="dropdown-item text-muted small">Tidak ada notifikasi.</span>
+              <div class="dropdown-divider"></div>
+            @endforelse
+            <a href="{{ route('notifications.index') }}" class="dropdown-item dropdown-footer">Lihat Semua Notifikasi</a>
+          </div>
+        </li>
+        <!--end::Notifications Dropdown Menu-->
+      @endauth
+
       <!--begin::Fullscreen Toggle-->
       <li class="nav-item">
         <a class="nav-link" href="#" data-lte-toggle="fullscreen" aria-label="Toggle fullscreen">
