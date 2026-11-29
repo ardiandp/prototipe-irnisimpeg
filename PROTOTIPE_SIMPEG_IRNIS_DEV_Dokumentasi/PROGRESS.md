@@ -8,9 +8,9 @@
 - **Current Phase:** P00 — Inspeksi Repository dan Fondasi
 - **Current Task:** P00-T02 — Audit AdminLTE 4 existing
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 5%
+- **Overall Progress:** 8%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** Initialized Git and recorded P00-T01
+- **Last Commit:** `aab49a3` (`P00-T01`)
 
 ## Keputusan Tetap
 
@@ -43,13 +43,31 @@
 
 | Task ID | Deskripsi | Status | Test | Commit |
 |---|---|---|---|---|
-| P00-T01 | Audit kondisi proyek | DONE | Audit CLI/file selesai | Baseline commit |
-| P00-T02 | Audit AdminLTE 4 existing | IN_PROGRESS | Belum dijalankan | — |
+| P00-T01 | Audit kondisi proyek | DONE | Audit CLI/file selesai | `aab49a3` |
+| P00-T02 | Audit AdminLTE 4 existing | DONE | Inspeksi `public/theme/adminlte` selesai | Pending commit |
 | P00-T03 | Baseline aplikasi dan database | TODO | Belum dijalankan | — |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P00-T02 — Audit AdminLTE 4 existing
+- Status: DONE
+- Tujuan: memverifikasi struktur, versi, dan cara pemanggilan asset AdminLTE 4 existing di `public/`.
+- Implementasi:
+  - **Lokasi & Versi:** `public/theme/adminlte/` adalah **AdminLTE `4.10.1`** (`package.json`), berbasis **Bootstrap `^5.3.8`** (vanilla JS).
+  - **Asset Utama (`public/theme/adminlte/dist/`):**
+    - CSS: `dist/css/adminlte.css`, `adminlte.min.css`, `adminlte-colors*.css`, `adminlte-select2*.css`.
+    - JS: `dist/js/adminlte.js`, `adminlte.min.js`, `adminlte.esm.js`, `adminlte.esm.min.js`.
+    - Gambar: `dist/assets/img/` (`AdminLTELogo.png`, `avatar*.png`, `user*-128x128.jpg`, dll.).
+    - Contoh halaman referensi: `dist/starter.html`, `dist/index.html`, `dist/examples/login.html`, `dist/forms/`, `dist/tables/`, `dist/charts/`.
+  - **Dependency di `starter.html`:** Core AdminLTE CSS/JS lokal (`theme/adminlte/dist/...`), ditambah CDN untuk `@fontsource/source-sans-3@5.3.0`, `overlayscrollbars@2.16.0`, `bootstrap-icons@1.13.1`, `@popperjs/core@2.11.8`, dan `bootstrap@5.3.8`.
+  - **Strategi Integrasi:** Gunakan `asset('theme/adminlte/dist/css/adminlte.min.css')` dan `asset('theme/adminlte/dist/js/adminlte.min.js')` pada Blade layout di `P01` tanpa menggandakan file asset.
+- File yang diperiksa: `public/theme/adminlte/package.json`, `public/theme/adminlte/dist/starter.html`, direktori `public/theme/adminlte/dist/{css,js,assets/img,examples}`.
+- Test/command: `Get-ChildItem public/theme/adminlte/dist/...`
+- Hasil: Struktur AdminLTE 4.10.1 lengkap dan siap diintegrasikan di `P01`.
+- Acceptance criteria: Struktur asset dan strategi integrasi tercatat; tidak menggunakan AdminLTE 3 atau theme lain.
+- Commit: Akan di-commit pada langkah ini (`[P00-T02]`).
 
 ### P00-T01 — Audit kondisi proyek
 - Status: DONE
@@ -81,7 +99,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 | Task ID | Commit Hash | Commit Message |
 |---|---|---|
-| — | — | Belum ada commit |
+| P00-T01 | `aab49a3` | `chore(audit): record initial project audit [P00-T01]` |
 
 ## Known Issues / Blockers
 
@@ -89,7 +107,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P00-T02 — Audit AdminLTE 4 existing.
+P00-T03 — Baseline aplikasi dan database.
 
 ## Cara Memperbarui File Ini
 
