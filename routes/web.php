@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeProfileController;
@@ -21,6 +22,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    Route::get('/approvals', [ApprovalInboxController::class, 'index'])
+        ->middleware('permission:approval.view')
+        ->name('approvals.index');
+    Route::post('/approvals/{approvalRequest}/decide', [ApprovalInboxController::class, 'decide'])
+        ->middleware('permission:approval.act')
+        ->name('approvals.decide');
 
     Route::prefix('organization')->name('organization.')->group(function () {
         Route::middleware('permission:organization.view')->group(function () {

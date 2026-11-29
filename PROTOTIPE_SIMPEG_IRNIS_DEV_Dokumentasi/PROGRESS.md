@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P04 — Workflow, Approval, Notifikasi, dan Audit
-- **Current Task:** P04-T02 — Approval inbox
+- **Current Task:** P04-T03 — Notifikasi in-app
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 67%
+- **Overall Progress:** 70%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `159398d` (`P03-T05`)
+- **Last Commit:** `0672ed8` (`P04-T01`)
 
 ## Keputusan Tetap
 
@@ -59,11 +59,27 @@
 | P03-T03 | Detail bertab | DONE | `artisan test` (39/39 pass, 241 assertions) | `01a8888` |
 | P03-T04 | Riwayat perubahan | DONE | `migrate` & `artisan test` (41/41 pass) | `bb4cb09` |
 | P03-T05 | Seeder pegawai | DONE | `db:seed` & `artisan test` (42/42 pass) | `159398d` |
-| P04-T01 | Model workflow sederhana | DONE | `migrate` & `artisan test` (43/43 pass) | Pending commit |
+| P04-T01 | Model workflow sederhana | DONE | `migrate` & `artisan test` (43/43 pass) | `0672ed8` |
+| P04-T02 | Approval inbox | DONE | `artisan test` (45/45 pass, 289 assertions) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P04-T02 — Approval inbox
+- Status: DONE
+- Tujuan: menyediakan daftar tugas approval, aksi approve/reject dengan catatan, dan validasi kewenangan approver.
+- Implementasi:
+  - Membuat `app/Policies/ApprovalRequestPolicy.php` (`viewAny`, `act`), `app/Http/Requests/ApprovalDecisionRequest.php` (validasi wajib catatan saat reject), dan `app/Http/Controllers/ApprovalInboxController.php`.
+  - Menambahkan `decide()` pada `ApprovalWorkflowService.php`.
+  - Membuat tampilan AdminLTE 4 `resources/views/approvals/index.blade.php` dengan filter status dan modal keputusan.
+  - Mendaftarkan route `/approvals` dan `/approvals/{approvalRequest}/decide` di `routes/web.php` dengan middleware permission.
+  - Menambahkan `tests/Feature/ApprovalInboxTest.php`.
+- File yang dibuat/diubah: `ApprovalRequestPolicy.php`, `ApprovalDecisionRequest.php`, `ApprovalInboxController.php`, `ApprovalWorkflowService.php`, `resources/views/approvals/index.blade.php`, `routes/web.php`, `ApprovalInboxTest.php`.
+- Test/command: `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `45 passed (289 assertions)` in `14268ms`.
+- Hasil: Approval inbox dan validasi kewenangan approver berfungsi sesuai RBAC.
+- Acceptance criteria: Daftar tugas approval, approve/reject dengan catatan, dan validasi kewenangan approver terpenuhi.
+- Commit: Akan di-commit pada langkah ini (`[P04-T02]`).
 
 ### P04-T01 — Model workflow sederhana
 - Status: DONE
@@ -336,6 +352,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P03-T04 | `migrate` & `artisan test` | PASS (41/41) | 41 tests, 255 assertions (change log & safe deactivation) |
 | 2026-11-29 | P03-T05 | `db:seed` & `artisan test` | PASS (42/42) | 42 tests, 270 assertions (125 pegawai dummy & idempotensi) |
 | 2026-11-29 | P04-T01 | `migrate` & `artisan test` | PASS (43/43) | 43 tests, 276 assertions (model workflow approval & resolusi approver) |
+| 2026-11-29 | P04-T02 | `php.exe artisan test` | PASS (45/45) | 45 tests, 289 assertions (Approval Inbox, validasi reject, RBAC) |
 
 ## Commit Log
 
@@ -357,6 +374,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P03-T03 | `01a8888` | `feat(employee): implement 7-tab employee detail and sub-records [P03-T03]` |
 | P03-T04 | `bb4cb09` | `feat(employee): add change logs and safe deactivation without hard delete [P03-T04]` |
 | P03-T05 | `159398d` | `feat(employee): add idempotent 125-employee demo seeder [P03-T05]` |
+| P04-T01 | `0672ed8` | `feat(workflow): add simple approval workflow model and service [P04-T01]` |
 
 ## Known Issues / Blockers
 
@@ -364,7 +382,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P04-T02 — Approval inbox.
+P04-T03 — Notifikasi in-app.
 
 ## Cara Memperbarui File Ini
 

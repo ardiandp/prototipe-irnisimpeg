@@ -48,4 +48,20 @@ class ApprovalWorkflowService
             'submitted_at' => now(),
         ]);
     }
+
+    public function decide(
+        ApprovalRequest $approval,
+        User $actor,
+        string $decision,
+        ?string $notes = null
+    ): ApprovalRequest {
+        $approval->update([
+            'status' => $decision,
+            'approver_user_id' => $approval->approver_user_id ?? $actor->id,
+            'decision_notes' => $notes,
+            'decided_at' => now(),
+        ]);
+
+        return $approval->fresh();
+    }
 }
