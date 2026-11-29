@@ -106,6 +106,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeWorkHistory::class);
     }
 
+    public function changeLogs(): HasMany
+    {
+        return $this->hasMany(EmployeeChangeLog::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

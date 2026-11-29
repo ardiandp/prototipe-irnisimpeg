@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
         Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
         Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+        Route::patch('/employees/{employee}/deactivate', [EmployeeController::class, 'deactivate'])->name('employees.deactivate');
         Route::post('/employees/{employee}/families', [EmployeeProfileController::class, 'storeFamily'])->name('employees.families.store');
         Route::post('/employees/{employee}/educations', [EmployeeProfileController::class, 'storeEducation'])->name('employees.educations.store');
         Route::post('/employees/{employee}/work-histories', [EmployeeProfileController::class, 'storeWorkHistory'])->name('employees.work-histories.store');

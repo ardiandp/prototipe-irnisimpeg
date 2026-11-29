@@ -32,6 +32,13 @@
             <i class="bi bi-pencil me-1"></i> Edit Pegawai
           </a>
         @endcan
+        @if ($employee->is_active)
+          @can('deactivate', $employee)
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deactivateEmployeeModal">
+              <i class="bi bi-person-slash me-1"></i> Nonaktifkan
+            </button>
+          @endcan
+        @endif
       </div>
     </div>
   </div>
@@ -72,6 +79,11 @@
         <li class="nav-item" role="presentation">
           <button class="nav-link {{ $activeTab === 'attendance' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-attendance" type="button" role="tab">
             Attendance &amp; Leave
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'history' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-history" type="button" role="tab">
+            History ({{ $employee->changeLogs->count() }})
           </button>
         </li>
       </ul>
@@ -272,7 +284,45 @@
             Ringkasan presensi, keterlambatan, lembur, dan saldo cuti demo pegawai akan ditampilkan setelah modul <strong>Waktu &amp; Kehadiran (Fase P06)</strong> diaktifkan.
           </div>
         </div>
+
+        {{-- Tab 8: Change History --}}
+        <div class="tab-pane fade {{ $activeTab === 'history' ? 'show active' : '' }}" id="tab-history" role="tabpanel">
+          <x-table>
+            <x-slot:head>
+              <tr>
+                <th>Waktu</th>
+                <th>Aktor</th>
+                <th>Event</th>
+                <th>Ringkasan</th>
+              </tr>
+            </x-slot:head>
+            @forelse ($employee->changeLogs as $log)
+              <tr>
+                <td class="text-nowrap">{{ $log->created_at?->format('d M Y H:i') }}</td>
+                <td>{{ $log->changedBy?->name ?? 'System' }}</td>
+                <td><span class="badge text-bg-secondary">{{ $log->event_type }}</span></td>
+                <td>{{ $log->summary }}</td>
+              </tr>
+            @empty
+              <tr><td colspan="4" class="text-center text-muted py-3">Belum ada riwayat perubahan tercatat.</td></tr>
+            @endforelse
+          </x-table>
+        </div>
       </div>
     </div>
   </div>
+
+  @if ($employee->is_active)
+    @can('deactivate', $employee)
+      <x-confirm-modal
+        id="deactivateEmployeeModal"
+        title="Nonaktifkan Pegawai"
+        message="Pegawai akan ditandai nonaktif tanpa menghapus riwayat kepegawaian. Lanjutkan?"
+        :action="route('employees.deactivate', $employee)"
+        method="PATCH"
+        confirmText="Ya, Nonaktifkan"
+        variant="danger"
+      />
+    @endcan
+  @endif
 @endsection

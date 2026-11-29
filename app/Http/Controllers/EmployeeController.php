@@ -80,6 +80,18 @@ class EmployeeController extends Controller
 
         $employee = Employee::create($data);
 
+        $employee->changeLogs()->create([
+            'changed_by_user_id' => $request->user()?->id,
+            'event_type' => 'created',
+            'summary' => 'Data pegawai dibuat (' . $employee->employee_number . ').',
+            'changes' => [
+                'employment_status' => ['old' => null, 'new' => $employee->employment_status],
+                'department_id' => ['old' => null, 'new' => $employee->department_id],
+                'position_id' => ['old' => null, 'new' => $employee->position_id],
+            ],
+            'created_at' => now(),
+        ]);
+
         return redirect()
             ->route('employees.show', $employee)
             ->with('success', 'Data pegawai berhasil ditambahkan.');
@@ -99,6 +111,7 @@ class EmployeeController extends Controller
             'families',
             'educations',
             'workHistories',
+            'changeLogs.changedBy',
         ]);
 
         return view('employees.show', compact('employee'));
@@ -118,6 +131,19 @@ class EmployeeController extends Controller
     {
         Gate::authorize('update', $employee);
 
+        $trackedFields = [
+            'full_name',
+            'branch_id',
+            'department_id',
+            'position_id',
+            'job_grade_id',
+            'manager_id',
+            'employment_type',
+            'employment_status',
+            'is_active',
+        ];
+        $before = $employee->only($trackedFields);
+
         $data = $request->validated();
         $data['is_active'] = $data['employment_status'] === 'active';
         if (! $data['is_active'] && $employee->end_date === null) {
@@ -126,9 +152,61 @@ class EmployeeController extends Controller
 
         $employee->update($data);
 
+        $diff = [];
+        foreach ($trackedFields as $field) {
+            $oldVal = $before[$field] ?? null;
+            $newVal = $employee->{$field};
+            if ($oldVal != $newVal) {
+                $diff[$field] = ['old' => $oldVal, 'new' => $newVal];
+            }
+        }
+
+        if ($diff !== []) {
+            $employee->changeLogs()->create([
+                'changed_by_user_id' => $request->user()?->id,
+                'event_type' => 'updated',
+                'summary' => 'Perubahan data pegawai (' . implode(', ', array_keys($diff)) . ').',
+                'changes' => $diff,
+                'created_at' => now(),
+            ]);
+        }
+
         return redirect()
             ->route('employees.show', $employee)
             ->with('success', 'Data pegawai berhasil diperbarui.');
+    }
+
+    public function deactivate(Request $request, Employee $employee): RedirectResponse
+    {
+        Gate::authorize('deactivate', $employee);
+
+        if (! $employee->is_active) {
+            return redirect()
+                ->route('employees.show', $employee)
+                ->with('info', 'Pegawai sudah berstatus nonaktif.');
+        }
+
+        $oldStatus = $employee->employment_status;
+        $employee->update([
+            'is_active' => false,
+            'employment_status' => 'inactive',
+            'end_date' => $employee->end_date ?? now()->toDateString(),
+        ]);
+
+        $employee->changeLogs()->create([
+            'changed_by_user_id' => $request->user()?->id,
+            'event_type' => 'deactivated',
+            'summary' => 'Pegawai dinonaktifkan (tanpa penghapusan historis).',
+            'changes' => [
+                'employment_status' => ['old' => $oldStatus, 'new' => 'inactive'],
+                'is_active' => ['old' => true, 'new' => false],
+            ],
+            'created_at' => now(),
+        ]);
+
+        return redirect()
+            ->route('employees.show', $employee)
+            ->with('success', 'Pegawai berhasil dinonaktifkan dan histori tetap tersimpan.');
     }
 
     /**

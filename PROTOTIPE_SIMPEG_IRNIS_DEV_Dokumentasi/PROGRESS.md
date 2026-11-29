@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P03 — Master Data Pegawai
-- **Current Task:** P03-T04 — Riwayat perubahan
+- **Current Task:** P03-T05 — Seeder pegawai
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 57%
+- **Overall Progress:** 60%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `110ad36` (`P03-T02`)
+- **Last Commit:** `01a8888` (`P03-T03`)
 
 ## Keputusan Tetap
 
@@ -56,11 +56,26 @@
 | P02-T05 | Pengujian RBAC | DONE | `artisan test` (31/31 pass, 183 assertions) | `40cfc5c` |
 | P03-T01 | Skema dan relasi employee | DONE | `migrate` & `artisan test` (33/33 pass) | `e43fe4c` |
 | P03-T02 | Employee CRUD | DONE | `artisan test` (36/36 pass, 223 assertions) | `110ad36` |
-| P03-T03 | Detail bertab | DONE | `artisan test` (39/39 pass, 241 assertions) | Pending commit |
+| P03-T03 | Detail bertab | DONE | `artisan test` (39/39 pass, 241 assertions) | `01a8888` |
+| P03-T04 | Riwayat perubahan | DONE | `migrate` & `artisan test` (41/41 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P03-T04 — Riwayat perubahan
+- Status: DONE
+- Tujuan: mencatat perubahan penting pegawai dan menonaktifkan pegawai tanpa hard delete.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000004_create_employee_change_logs_table.php` dan model `EmployeeChangeLog.php`.
+  - Memperbarui `EmployeeController` untuk mencatat log pada `store`, `update` (diff field terlacak), dan menambahkan aksi `deactivate` (`PATCH /employees/{employee}/deactivate`) tanpa hard delete.
+  - Menambahkan tab `History` dan modal konfirmasi penonaktifan pada `resources/views/employees/show.blade.php`.
+  - Menambahkan `tests/Feature/EmployeeHistoryTest.php`.
+- File yang dibuat/diubah: migration `employee_change_logs`, `EmployeeChangeLog.php`, `Employee.php`, `EmployeeController.php`, `routes/web.php`, `show.blade.php`, `EmployeeHistoryTest.php`.
+- Test/command: `php.exe artisan migrate --force` & `php.exe artisan test` (unsandboxed) -> `41 passed (255 assertions)` in `8500ms`.
+- Hasil: Riwayat perubahan dan penonaktifan aman berjalan serta terlindungi RBAC.
+- Acceptance criteria: Perubahan penting tercatat; tidak ada hard delete pada data pegawai.
+- Commit: Akan di-commit pada langkah ini (`[P03-T04]`).
 
 ### P03-T03 — Detail bertab
 - Status: DONE
@@ -289,6 +304,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P03-T01 | `migrate` & `artisan test` | PASS (33/33) | 33 tests, 199 assertions (skema, relasi, factory, EmployeePolicy) |
 | 2026-11-29 | P03-T02 | `php.exe artisan test` | PASS (36/36) | 36 tests, 223 assertions (Employee CRUD, filter, validasi, RBAC/scope) |
 | 2026-11-29 | P03-T03 | `php.exe artisan test` | PASS (39/39) | 39 tests, 241 assertions (detail pegawai 7 tab & sub-data) |
+| 2026-11-29 | P03-T04 | `migrate` & `artisan test` | PASS (41/41) | 41 tests, 255 assertions (change log & safe deactivation) |
 
 ## Commit Log
 
@@ -307,6 +323,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P02-T05 | `40cfc5c` | `test(rbac): add 8-role RBAC matrix and cross-scope tests [P02-T05]` |
 | P03-T01 | `e43fe4c` | `feat(employee): create employee schema, models, factory, and policy [P03-T01]` |
 | P03-T02 | `110ad36` | `feat(employee): implement employee CRUD, search, filter, and RBAC [P03-T02]` |
+| P03-T03 | `01a8888` | `feat(employee): implement 7-tab employee detail and sub-records [P03-T03]` |
 
 ## Known Issues / Blockers
 
@@ -314,7 +331,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P03-T04 — Riwayat perubahan.
+P03-T05 — Seeder pegawai.
 
 ## Cara Memperbarui File Ini
 
