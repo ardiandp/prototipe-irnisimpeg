@@ -141,6 +141,11 @@ class Employee extends Model
         return $this->hasMany(LeaveRequest::class)->orderByDesc('id');
     }
 
+    public function overtimeRequests(): HasMany
+    {
+        return $this->hasMany(OvertimeRequest::class)->orderByDesc('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

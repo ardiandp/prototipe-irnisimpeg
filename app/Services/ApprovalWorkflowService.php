@@ -175,6 +175,8 @@ class ApprovalWorkflowService
                         );
                     }
                 }
+            } elseif ($req instanceof \App\Models\OvertimeRequest) {
+                $req->update(['status' => $decision]);
             }
         }
 

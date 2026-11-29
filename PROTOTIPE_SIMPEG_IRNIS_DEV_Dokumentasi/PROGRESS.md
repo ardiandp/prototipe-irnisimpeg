@@ -74,11 +74,42 @@
 | P06-T03 | Attendance record dan check-in/check-out demo | DONE | `migrate` & `artisan test` (72/72 pass) | `f98c0ee` |
 | P06-T04 | Koreksi absensi | DONE | `migrate` & `artisan test` (74/74 pass) | `d08b5be` |
 | P06-T05 | Leave type dan saldo cuti demo | DONE | `migrate` & `artisan test` (76/76 pass) | `247737d` |
-| P06-T06 | Leave request dan approval | DONE | `migrate` & `artisan test` (77/77 pass) | `c759202` |
+| P06-T06 | Leave request dan approval | DONE | `migrate` & `artisan test` (77/77 pass) | `fd31ed5` |
+| P06-T07 | Overtime request, approval, dan rekap | DONE | `migrate` & `artisan test` (78/78 pass) | `d0ea188` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P06-T07 — Overtime request, approval, dan rekap
+- Status: DONE
+- Tujuan: Menyediakan pengajuan Surat Perintah Kerja Lembur (overtime request), perhitungan durasi lembur (menit/jam), estimasi biaya lembur berdasarkan formula rate multiplier berlabel simulasi prototipe, alur approval berjenjang, dan dashboard rekapitulasi lembur bulanan.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000020_create_overtime_requests_table.php` untuk tabel `overtime_requests`.
+  - Membuat model `OvertimeRequest` dengan relasi `employee()`, `requester()`, dan morph `approvalRequest()`.
+  - Menghubungkan relasi `Employee::overtimeRequests()`.
+  - Membuat Form Request `StoreOvertimeRequest` dengan validasi parameter lembur.
+  - Membuat controller `App\Http\Controllers\Attendance\OvertimeController`:
+    - `index`: Menyajikan rekapitulasi lembur per bulan dan filter departemen lengkap dengan 4 kartu metrik counter statistik (total pengajuan, jumlah disetujui, akumulasi jam lembur, total estimasi biaya berlabel simulasi).
+    - `store`: Menghitung durasi menit kerja lembur, menghitung estimasi biaya dasar dikalikan multiplier, menyimpan pengajuan, meneruskan ke approval workflow (`ApprovalWorkflowService::submit()`), dan mencatat audit log `overtime.submitted`.
+  - Memperbarui `ApprovalWorkflowService::decide()` untuk otomatis mengupdate status model `OvertimeRequest` begitu disetujui atau ditolak approver.
+  - Merancang UI AdminLTE 4 di `resources/views/overtime/index.blade.php` lengkap dengan kartu ringkasan, notice label simulasi, formulir SPKL collapsible, dan tabel rekapitulasi lembur.
+  - Mendaftarkan rute `/overtime` pada `routes/web.php` dan memastikan menu sidebar di `config/simpeg_menu.php`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/OvertimeWorkflowTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000020_create_overtime_requests_table.php`
+  - `app/Models/OvertimeRequest.php`
+  - `app/Models/Employee.php`
+  - `app/Services/ApprovalWorkflowService.php`
+  - `app/Http/Requests/Attendance/StoreOvertimeRequest.php`
+  - `app/Http/Controllers/Attendance/OvertimeController.php`
+  - `resources/views/overtime/index.blade.php`
+  - `routes/web.php`
+  - `tests/Feature/OvertimeWorkflowTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=OvertimeWorkflowTest` (1/1 passed) & `artisan test` (78/78 passed, 441 assertions) in 12021ms.
+- Hasil: Pengajuan lembur terintegrasi ke approval inbox, kalkulasi estimasi payroll lembur berlabel simulasi tampil jelas, dan seluruh tes lulus.
+- Acceptance criteria: Seluruh fitur lembur dan rekapitulasinya berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P06-T07]`).
 
 ### P06-T06 — Leave request dan approval
 - Status: DONE

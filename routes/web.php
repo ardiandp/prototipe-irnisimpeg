@@ -11,6 +11,7 @@ use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Attendance\AttendanceCorrectionController;
+use App\Http\Controllers\Attendance\OvertimeController;
 use App\Http\Controllers\Attendance\ShiftController;
 use App\Http\Controllers\Attendance\ShiftScheduleController;
 use App\Http\Controllers\Leave\LeaveRequestController;
@@ -135,6 +136,13 @@ Route::middleware('auth')->group(function () {
             Route::post('/types', [LeaveTypeController::class, 'store'])->name('types.store');
             Route::patch('/types/{type}/toggle', [LeaveTypeController::class, 'toggleStatus'])->name('types.toggle');
             Route::post('/balances/adjust', [LeaveTypeController::class, 'adjustBalance'])->name('balances.adjust');
+        });
+    });
+
+    Route::prefix('overtime')->name('overtime.')->group(function () {
+        Route::middleware('permission:overtime.view')->group(function () {
+            Route::get('/', [OvertimeController::class, 'index'])->name('index');
+            Route::post('/', [OvertimeController::class, 'store'])->name('store');
         });
     });
 
