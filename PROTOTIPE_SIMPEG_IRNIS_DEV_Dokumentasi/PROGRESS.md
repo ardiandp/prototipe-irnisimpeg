@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P04 — Workflow, Approval, Notifikasi, dan Audit
-- **Current Task:** P04-T01 — Model workflow sederhana
+- **Current Task:** P04-T02 — Approval inbox
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 64%
+- **Overall Progress:** 67%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `bb4cb09` (`P03-T04`)
+- **Last Commit:** `159398d` (`P03-T05`)
 
 ## Keputusan Tetap
 
@@ -30,7 +30,7 @@
 | P01 | Integrasi Layout AdminLTE 4 | DONE |
 | P02 | Autentikasi, Role, Permission, dan Organisasi | DONE |
 | P03 | Master Data Pegawai | DONE |
-| P04 | Workflow, Approval, Notifikasi, dan Audit | TODO |
+| P04 | Workflow, Approval, Notifikasi, dan Audit | IN_PROGRESS |
 | P05 | Recruitment, Onboarding, Offboarding | TODO |
 | P06 | Attendance, Shift, Leave, dan Overtime | TODO |
 | P07 | Performance, Training, Career, Organization | TODO |
@@ -58,11 +58,26 @@
 | P03-T02 | Employee CRUD | DONE | `artisan test` (36/36 pass, 223 assertions) | `110ad36` |
 | P03-T03 | Detail bertab | DONE | `artisan test` (39/39 pass, 241 assertions) | `01a8888` |
 | P03-T04 | Riwayat perubahan | DONE | `migrate` & `artisan test` (41/41 pass) | `bb4cb09` |
-| P03-T05 | Seeder pegawai | DONE | `db:seed` & `artisan test` (42/42 pass) | Pending commit |
+| P03-T05 | Seeder pegawai | DONE | `db:seed` & `artisan test` (42/42 pass) | `159398d` |
+| P04-T01 | Model workflow sederhana | DONE | `migrate` & `artisan test` (43/43 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P04-T01 — Model workflow sederhana
+- Status: DONE
+- Tujuan: menyediakan model workflow approval sederhana (request type, status, requester, approver, timestamps) tanpa workflow designer kompleks.
+- Implementasi:
+  - Membuat migration `database/migrations/2026_11_29_000005_create_approval_requests_table.php`.
+  - Membuat model `app/Models/ApprovalRequest.php` (relasi `requester`, `requesterEmployee`, `department`, `approver`, `requestable`, serta scope `pending` dan `forApprover`).
+  - Membuat `app/Services/ApprovalWorkflowService.php` (`resolveApproverForUser`, `submit`).
+  - Menambahkan `tests/Feature/ApprovalWorkflowModelTest.php`.
+- File yang dibuat/diubah: migration `approval_requests`, `ApprovalRequest.php`, `ApprovalWorkflowService.php`, `ApprovalWorkflowModelTest.php`.
+- Test/command: `php.exe artisan migrate --force` & `php.exe artisan test` (unsandboxed) -> `43 passed (276 assertions)` in `11663ms`.
+- Hasil: Model workflow sederhana dan resolusi approver berjalan dengan baik.
+- Acceptance criteria: Request type, status, requester, approver, dan timestamps tersedia.
+- Commit: Akan di-commit pada langkah ini (`[P04-T01]`).
 
 ### P03-T05 — Seeder pegawai
 - Status: DONE
@@ -320,6 +335,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P03-T03 | `php.exe artisan test` | PASS (39/39) | 39 tests, 241 assertions (detail pegawai 7 tab & sub-data) |
 | 2026-11-29 | P03-T04 | `migrate` & `artisan test` | PASS (41/41) | 41 tests, 255 assertions (change log & safe deactivation) |
 | 2026-11-29 | P03-T05 | `db:seed` & `artisan test` | PASS (42/42) | 42 tests, 270 assertions (125 pegawai dummy & idempotensi) |
+| 2026-11-29 | P04-T01 | `migrate` & `artisan test` | PASS (43/43) | 43 tests, 276 assertions (model workflow approval & resolusi approver) |
 
 ## Commit Log
 
@@ -340,6 +356,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P03-T02 | `110ad36` | `feat(employee): implement employee CRUD, search, filter, and RBAC [P03-T02]` |
 | P03-T03 | `01a8888` | `feat(employee): implement 7-tab employee detail and sub-records [P03-T03]` |
 | P03-T04 | `bb4cb09` | `feat(employee): add change logs and safe deactivation without hard delete [P03-T04]` |
+| P03-T05 | `159398d` | `feat(employee): add idempotent 125-employee demo seeder [P03-T05]` |
 
 ## Known Issues / Blockers
 
@@ -347,7 +364,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P04-T01 — Model workflow sederhana.
+P04-T02 — Approval inbox.
 
 ## Cara Memperbarui File Ini
 
