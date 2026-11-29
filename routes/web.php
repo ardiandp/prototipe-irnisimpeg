@@ -10,6 +10,7 @@ use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
 use App\Http\Controllers\Recruitment\CandidateController;
+use App\Http\Controllers\Recruitment\CandidateInterviewController;
 use App\Http\Controllers\Recruitment\RecruitmentController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:recruitment.view')->group(function () {
             Route::get('/', [RecruitmentController::class, 'index'])->name('index');
             Route::get('/candidates', [CandidateController::class, 'index'])->name('candidates.index');
+            Route::get('/interviews', [CandidateInterviewController::class, 'index'])->name('interviews.index');
         });
 
         Route::middleware('permission:recruitment.manage')->group(function () {
@@ -54,6 +56,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/vacancies/{vacancy}/status', [RecruitmentController::class, 'updateVacancyStatus'])->name('vacancies.status');
             Route::post('/candidates', [CandidateController::class, 'store'])->name('candidates.store');
             Route::patch('/candidates/{candidate}/stage', [CandidateController::class, 'updateStage'])->name('candidates.stage');
+            Route::post('/interviews', [CandidateInterviewController::class, 'store'])->name('interviews.store');
+            Route::patch('/interviews/{interview}/evaluate', [CandidateInterviewController::class, 'evaluate'])->name('interviews.evaluate');
         });
     });
 

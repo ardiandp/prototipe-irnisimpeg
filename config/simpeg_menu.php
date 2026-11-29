@@ -58,6 +58,7 @@ return [
         'children' => [
             ['label' => 'Lowongan & MPR', 'route' => 'recruitment.index', 'active' => ['recruitment']],
             ['label' => 'Kandidat & Pipeline', 'route' => 'recruitment.candidates.index', 'active' => ['recruitment/candidates*']],
+            ['label' => 'Jadwal & Evaluasi Wawancara', 'route' => 'recruitment.interviews.index', 'active' => ['recruitment/interviews*']],
         ],
     ],
     [

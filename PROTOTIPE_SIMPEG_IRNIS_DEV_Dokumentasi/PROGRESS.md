@@ -64,11 +64,39 @@
 | P04-T03 | Notifikasi in-app | DONE | `migrate` & `artisan test` (47/47 pass) | `e5fefd5` |
 | P04-T04 | Audit log | DONE | `migrate` & `artisan test` (49/49 pass) | `2b8625e` |
 | P05-T01 | Manpower request dan vacancy | DONE | `migrate` & `artisan test` (51/51 pass) | `2c92abb` |
-| P05-T02 | Candidate management dan pipeline | DONE | `migrate` & `artisan test` (54/54 pass) | `124b390` |
+| P05-T02 | Candidate management dan pipeline | DONE | `migrate` & `artisan test` (54/54 pass) | `8f466d8` |
+| P05-T03 | Interview/evaluation notes | DONE | `migrate` & `artisan test` (56/56 pass) | `323c0b0` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P05-T03 — Interview/evaluation notes
+- Status: DONE
+- Tujuan: Menyediakan manajemen jadwal wawancara kerja kandidat, pencatatan hasil evaluasi (rating, status, rekomendasi, notes), sinkronisasi otomatis status kandidat, dan audit log sesuai RBAC.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000010_create_candidate_interviews_table.php` dan model `CandidateInterview` beserta konstanta `TYPES`, `RECOMMENDATIONS`, `STATUSES`.
+  - Menghubungkan relasi `Candidate::interviews()` dan `CandidateInterview::candidate()` & `CandidateInterview::interviewer()`.
+  - Membuat Form Request `StoreCandidateInterviewRequest` dan `EvaluateCandidateInterviewRequest` dengan pengecekan permission `recruitment.manage`.
+  - Membuat controller `App\Http\Controllers\Recruitment\CandidateInterviewController` untuk indexing dengan filter kandidat & status, penjadwalan (otomatis mengubah status kandidat ke `interview` bila masih `applied`/`screening`), serta pencatatan evaluasi dengan sinkronisasi rating dan audit log (`recruitment.interview_scheduled`, `recruitment.interview_evaluated`).
+  - Merancang UI AdminLTE 4 di `resources/views/recruitment/interviews/index.blade.php` lengkap dengan form penjadwalan collapsible, daftar sesi terstruktur, modal interaktif evaluasi per wawancara, dan badge rekomendasi.
+  - Memperbarui menu sidebar `config/simpeg_menu.php` dengan submenu 'Jadwal & Evaluasi Wawancara'.
+  - Menambahkan pengujian komprehensif `tests/Feature/CandidateInterviewTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000010_create_candidate_interviews_table.php`
+  - `app/Models/CandidateInterview.php`
+  - `app/Models/Candidate.php`
+  - `app/Http/Requests/Recruitment/StoreCandidateInterviewRequest.php`
+  - `app/Http/Requests/Recruitment/EvaluateCandidateInterviewRequest.php`
+  - `app/Http/Controllers/Recruitment/CandidateInterviewController.php`
+  - `resources/views/recruitment/interviews/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/CandidateInterviewTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=CandidateInterviewTest` (2/2 passed) & `artisan test` (56/56 passed, 340 assertions) in 6977ms.
+- Hasil: Sesi wawancara terjadwal, catatan evaluasi dan rekomendasi tersimpan, stage & rating kandidat sinkron, serta izin dibatasi sesuai RBAC.
+- Acceptance criteria: Manajemen sesi wawancara dan form evaluasi kandidat berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P05-T03]`).
 
 ### P05-T02 — Candidate management dan pipeline
 - Status: DONE
