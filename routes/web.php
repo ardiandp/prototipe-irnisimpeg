@@ -13,6 +13,7 @@ use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Attendance\AttendanceCorrectionController;
 use App\Http\Controllers\Attendance\ShiftController;
 use App\Http\Controllers\Attendance\ShiftScheduleController;
+use App\Http\Controllers\Leave\LeaveTypeController;
 use App\Http\Controllers\Offboarding\OffboardingController;
 use App\Http\Controllers\Onboarding\OnboardingController;
 use App\Http\Controllers\Recruitment\CandidateController;
@@ -119,6 +120,18 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:attendance.manage')->group(function () {
             Route::post('/demo-check', [AttendanceController::class, 'processCheckInOut'])->name('demo-check');
             Route::post('/corrections', [AttendanceCorrectionController::class, 'store'])->name('corrections.store');
+        });
+    });
+
+    Route::prefix('leaves')->name('leaves.')->group(function () {
+        Route::middleware('permission:leave.view')->group(function () {
+            Route::get('/types', [LeaveTypeController::class, 'index'])->name('types.index');
+        });
+
+        Route::middleware('permission:leave.manage')->group(function () {
+            Route::post('/types', [LeaveTypeController::class, 'store'])->name('types.store');
+            Route::patch('/types/{type}/toggle', [LeaveTypeController::class, 'toggleStatus'])->name('types.toggle');
+            Route::post('/balances/adjust', [LeaveTypeController::class, 'adjustBalance'])->name('balances.adjust');
         });
     });
 

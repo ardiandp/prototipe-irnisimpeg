@@ -97,9 +97,11 @@ return [
     [
         'label' => 'Cuti & Izin',
         'icon' => 'bi bi-calendar-check',
-        'route' => 'leaves.index',
         'active' => ['leaves*'],
         'permission' => 'leave.view',
+        'children' => [
+            ['label' => 'Jenis & Saldo Cuti', 'route' => 'leaves.types.index', 'active' => ['leaves/types*']],
+        ],
     ],
     [
         'label' => 'Lembur',

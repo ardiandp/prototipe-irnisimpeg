@@ -72,11 +72,45 @@
 | P06-T01 | Master shift dan kalender jadwal | DONE | `migrate` & `artisan test` (66/66 pass) | `5e02b23` |
 | P06-T02 | Penugasan shift | DONE | `migrate` & `artisan test` (69/69 pass) | `952c122` |
 | P06-T03 | Attendance record dan check-in/check-out demo | DONE | `migrate` & `artisan test` (72/72 pass) | `f98c0ee` |
-| P06-T04 | Koreksi absensi | DONE | `migrate` & `artisan test` (74/74 pass) | `9a3eb5b` |
+| P06-T04 | Koreksi absensi | DONE | `migrate` & `artisan test` (74/74 pass) | `d08b5be` |
+| P06-T05 | Leave type dan saldo cuti demo | DONE | `migrate` & `artisan test` (76/76 pass) | `939c792` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P06-T05 — Leave type dan saldo cuti demo
+- Status: DONE
+- Tujuan: Menyediakan manajemen master jenis cuti & izin (kode, nama, kuota default tahunan, sifat cuti berbayar/unpaid, syarat lampiran) serta sistem saldo cuti tahunan pegawai (beginning balance, used balance, remaining balance) dengan fasilitas penyesuaian saldo terotorisasi dan audit log.
+- Implementasi:
+  - Menambahkan permission `leave.manage` pada `database/seeders/RbacSeeder.php` dan mengalokasikannya ke role `super_admin`, `hr_manager`, serta `hr_staff`.
+  - Membuat migrasi `database/migrations/2026_11_29_000018_create_leave_types_and_balances_tables.php` untuk tabel `leave_types` dan `employee_leave_balances` (unique constraint `[employee_id, leave_type_id, year]`).
+  - Membuat model `LeaveType` dan `EmployeeLeaveBalance` serta menghubungkan relasi `Employee::leaveBalances()`.
+  - Membuat Form Request `StoreLeaveTypeRequest` dan `AdjustLeaveBalanceRequest` dengan verifikasi permission `leave.manage`.
+  - Membuat controller `App\Http\Controllers\Leave\LeaveTypeController` yang mendukung:
+    - Listing jenis cuti dan saldo cuti pegawai per tahun periode, departemen, dan pencarian nama/NIP.
+    - Penambahan jenis cuti baru dan toggle status aktif.
+    - Penyesuaian saldo cuti pegawai (otomatis menghitung sisa saldo) dan pencatatan audit log `leave_type.created`, `leave_type.status_toggled`, dan `leave_balance.adjusted`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/leaves/types_and_balances.blade.php` dengan grid dua kolom (Master Jenis Cuti & Izin di kiri dan Saldo Cuti Pegawai di kanan) disertai collapsible form dan filter dinamis.
+  - Memperbarui submenu di `config/simpeg_menu.php` dengan menu 'Jenis & Saldo Cuti'.
+  - Menambahkan pengujian komprehensif di `tests/Feature/LeaveTypeAndBalanceTest.php`.
+- File yang dibuat/diubah:
+  - `database/seeders/RbacSeeder.php`
+  - `database/migrations/2026_11_29_000018_create_leave_types_and_balances_tables.php`
+  - `app/Models/LeaveType.php`
+  - `app/Models/EmployeeLeaveBalance.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Leave/StoreLeaveTypeRequest.php`
+  - `app/Http/Requests/Leave/AdjustLeaveBalanceRequest.php`
+  - `app/Http/Controllers/Leave/LeaveTypeController.php`
+  - `resources/views/leaves/types_and_balances.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/LeaveTypeAndBalanceTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=LeaveTypeAndBalanceTest` (2/2 passed) & `artisan test` (76/76 passed, 424 assertions) in 11315ms.
+- Hasil: Master jenis cuti dan saldo cuti pegawai tersimpan dengan akurat, penyesuaian saldo otomatis mengkalkulasi sisa hari, dan otorisasi RBAC terlindungi.
+- Acceptance criteria: Seluruh fitur master jenis cuti dan saldo cuti demo berfungsi 100%.
+- Commit: Akan di-commit pada langkah ini (`[P06-T05]`).
 
 ### P06-T04 — Koreksi absensi
 - Status: DONE
