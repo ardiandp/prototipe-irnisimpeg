@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P03 — Master Data Pegawai
-- **Current Task:** P03-T02 — Employee CRUD
+- **Current Task:** P03-T03 — Detail bertab
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 49%
+- **Overall Progress:** 53%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `40cfc5c` (`P02-T05`)
+- **Last Commit:** `e43fe4c` (`P03-T01`)
 
 ## Keputusan Tetap
 
@@ -54,11 +54,26 @@
 | P02-T03 | RBAC | DONE | `migrate`, `db:seed`, `artisan test` (17/17 pass) | `451ae88` |
 | P02-T04 | Pembatasan data | DONE | `artisan test` (20/20 pass, 108 assertions) | `14749dd` |
 | P02-T05 | Pengujian RBAC | DONE | `artisan test` (31/31 pass, 183 assertions) | `40cfc5c` |
-| P03-T01 | Skema dan relasi employee | DONE | `migrate` & `artisan test` (33/33 pass) | Pending commit |
+| P03-T01 | Skema dan relasi employee | DONE | `migrate` & `artisan test` (33/33 pass) | `e43fe4c` |
+| P03-T02 | Employee CRUD | DONE | `artisan test` (36/36 pass, 223 assertions) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P03-T02 — Employee CRUD
+- Status: DONE
+- Tujuan: menyediakan daftar pegawai (pencarian, filter, pagination), tambah/edit dengan validasi, serta halaman detail pegawai yang dilindungi RBAC dan DataScope.
+- Implementasi:
+  - Membuat `StoreEmployeeRequest` dan `UpdateEmployeeRequest` dengan validasi lengkap dan rule `unique` (ignore pada update).
+  - Membuat `app/Http/Controllers/EmployeeController.php` (`index`, `create`, `store`, `show`, `edit`, `update`) dengan `Gate::authorize` dan `DataScopeService`.
+  - Membuat view AdminLTE 4 di `resources/views/employees/` (`index`, `_form`, `create`, `edit`, `show`) dan mendaftarkan route di `routes/web.php` dengan middleware `permission:employee.view` / `permission:employee.manage`.
+  - Menambahkan `tests/Feature/EmployeeCrudTest.php`.
+- File yang dibuat/diubah: `StoreEmployeeRequest.php`, `UpdateEmployeeRequest.php`, `EmployeeController.php`, 5 view Blade `employees/`, `routes/web.php`, `EmployeeCrudTest.php`.
+- Test/command: `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `36 passed (223 assertions)` in `8139ms`.
+- Hasil: CRUD pegawai, pencarian/filter, validasi, RBAC, dan data scope berjalan sesuai kebutuhan.
+- Acceptance criteria: Daftar, pencarian, filter, pagination, tambah/edit dengan validasi, dan detail pegawai tersedia.
+- Commit: Akan di-commit pada langkah ini (`[P03-T02]`).
 
 ### P03-T01 — Skema dan relasi employee
 - Status: DONE
@@ -258,6 +273,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P02-T04 | `php.exe artisan test` | PASS (20/20) | 20 tests, 108 assertions (data scope & DepartmentPolicy) |
 | 2026-11-29 | P02-T05 | `php.exe artisan test` | PASS (31/31) | 31 tests, 183 assertions (matriks RBAC 8 role & isolasi lintas dept/pegawai) |
 | 2026-11-29 | P03-T01 | `migrate` & `artisan test` | PASS (33/33) | 33 tests, 199 assertions (skema, relasi, factory, EmployeePolicy) |
+| 2026-11-29 | P03-T02 | `php.exe artisan test` | PASS (36/36) | 36 tests, 223 assertions (Employee CRUD, filter, validasi, RBAC/scope) |
 
 ## Commit Log
 
@@ -274,6 +290,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P02-T03 | `451ae88` | `feat(rbac): implement roles, permissions, middleware, and menu filtering [P02-T03]` |
 | P02-T04 | `14749dd` | `feat(rbac): add DataScopeService and DepartmentPolicy [P02-T04]` |
 | P02-T05 | `40cfc5c` | `test(rbac): add 8-role RBAC matrix and cross-scope tests [P02-T05]` |
+| P03-T01 | `e43fe4c` | `feat(employee): create employee schema, models, factory, and policy [P03-T01]` |
 
 ## Known Issues / Blockers
 
@@ -281,7 +298,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P03-T02 — Employee CRUD.
+P03-T03 — Detail bertab.
 
 ## Cara Memperbarui File Ini
 
