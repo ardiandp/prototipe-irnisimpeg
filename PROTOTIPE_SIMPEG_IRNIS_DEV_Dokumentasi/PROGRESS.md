@@ -67,11 +67,47 @@
 | P05-T02 | Candidate management dan pipeline | DONE | `migrate` & `artisan test` (54/54 pass) | `8f466d8` |
 | P05-T03 | Interview/evaluation notes | DONE | `migrate` & `artisan test` (56/56 pass) | `2c078b1` |
 | P05-T04 | Candidate hired menjadi employee | DONE | `migrate` & `artisan test` (57/57 pass) | `10c19a0` |
-| P05-T05 | Onboarding checklist | DONE | `migrate` & `artisan test` (60/60 pass) | `24784f7` |
+| P05-T05 | Onboarding checklist | DONE | `migrate` & `artisan test` (60/60 pass) | `0ed30a5` |
+| P05-T06 | Offboarding checklist dan exit record | DONE | `migrate` & `artisan test` (63/63 pass) | `88c73fc` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P05-T06 — Offboarding checklist dan exit record
+- Status: DONE
+- Tujuan: Menyediakan manajemen proses pengunduran diri / pemberhentian pegawai (offboarding), checklist serah terima aset, pencabutan akun & IT clearance, serah terima pekerjaan, penyelesaian administrasi payroll, serta wawancara keluar (exit interview & rating) dengan opsi penonaktifan pegawai yang aman (graceful deactivation) tanpa menghapus histori data.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000013_create_offboarding_tables.php` untuk tabel `offboarding_checklists` dan `offboarding_tasks`.
+  - Membuat model `OffboardingChecklist` (dengan helper `progressPercentage()` dan konstanta `REASONS`) serta `OffboardingTask` (dengan konstanta `CATEGORIES`).
+  - Menghubungkan relasi `Employee::offboardingChecklists()`, `OffboardingChecklist::tasks()`, serta PIC `assignedUser` dan `completedByUser`.
+  - Membuat Form Request `StoreOffboardingChecklistRequest`, `StoreOffboardingTaskRequest`, `UpdateOffboardingTaskStatusRequest`, dan `CompleteExitInterviewRequest` dengan verifikasi permission `onboarding.manage`.
+  - Membuat controller `App\Http\Controllers\Offboarding\OffboardingController` yang mendukung:
+    - Pembuatan program offboarding (dengan opsi otomatisasi template 6 item asset & clearance standar).
+    - Penambahan tugas clearance kustom.
+    - Pembaruan status serah terima/clearance (`completed` / `waived`).
+    - Penyelesaian exit interview (catatan feedback, handover, rating kepuasan kerja, status rehire eligibility) beserta opsi penonaktifan otomatis pegawai (`is_active = false`, pembaruan `employment_status`, `end_date`, pencatatan riwayat perubahan ke `employee_change_logs`, serta audit log `offboarding.completed`).
+  - Merancang UI responsif AdminLTE 4 di `resources/views/offboarding/index.blade.php` (daftar program offboarding berdesain card dengan indikator progress) dan `resources/views/offboarding/show.blade.php` (detail status clearance, checklist asset return, dan form evaluasi exit interview).
+  - Menambahkan route `/offboarding/*` pada `routes/web.php` terlindungi middleware permission `onboarding.view` dan `onboarding.manage`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/OffboardingTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000013_create_offboarding_tables.php`
+  - `app/Models/OffboardingChecklist.php`
+  - `app/Models/OffboardingTask.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Offboarding/StoreOffboardingChecklistRequest.php`
+  - `app/Http/Requests/Offboarding/StoreOffboardingTaskRequest.php`
+  - `app/Http/Requests/Offboarding/UpdateOffboardingTaskStatusRequest.php`
+  - `app/Http/Requests/Offboarding/CompleteExitInterviewRequest.php`
+  - `app/Http/Controllers/Offboarding/OffboardingController.php`
+  - `resources/views/offboarding/index.blade.php`
+  - `resources/views/offboarding/show.blade.php`
+  - `routes/web.php`
+  - `tests/Feature/OffboardingTest.php`
+- Test/command: `artisan migrate --force` & `artisan test --filter=OffboardingTest` (3/3 passed) & `artisan test` (63/63 passed, 375 assertions) in 10251ms.
+- Hasil: Alur lengkap offboarding dan exit clearance berfungsi mulus, pegawai dapat dinonaktifkan tanpa kehilangan histori, dan seluruh kriteria penerimaan Fase P05 terpenuhi 100%.
+- Acceptance criteria: Seluruh proses offboarding & exit interview berjalan sesuai spesifikasi dan 100% test lulus.
+- Commit: Akan di-commit pada langkah ini (`[P05-T06]`).
 
 ### P05-T05 — Onboarding checklist
 - Status: DONE

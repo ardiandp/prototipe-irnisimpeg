@@ -116,6 +116,11 @@ class Employee extends Model
         return $this->hasMany(OnboardingChecklist::class)->orderByDesc('id');
     }
 
+    public function offboardingChecklists(): HasMany
+    {
+        return $this->hasMany(OffboardingChecklist::class)->orderByDesc('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

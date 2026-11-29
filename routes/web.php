@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
 use App\Http\Controllers\Organization\PositionController;
+use App\Http\Controllers\Offboarding\OffboardingController;
 use App\Http\Controllers\Onboarding\OnboardingController;
 use App\Http\Controllers\Recruitment\CandidateController;
 use App\Http\Controllers\Recruitment\CandidateInterviewController;
@@ -74,6 +75,20 @@ Route::middleware('auth')->group(function () {
             Route::post('/', [OnboardingController::class, 'store'])->name('store');
             Route::post('/{checklist}/tasks', [OnboardingController::class, 'storeTask'])->name('tasks.store');
             Route::patch('/tasks/{task}/status', [OnboardingController::class, 'updateTaskStatus'])->name('tasks.status');
+        });
+    });
+
+    Route::prefix('offboarding')->name('offboarding.')->group(function () {
+        Route::middleware('permission:onboarding.view')->group(function () {
+            Route::get('/', [OffboardingController::class, 'index'])->name('index');
+            Route::get('/{checklist}', [OffboardingController::class, 'show'])->name('show');
+        });
+
+        Route::middleware('permission:onboarding.manage')->group(function () {
+            Route::post('/', [OffboardingController::class, 'store'])->name('store');
+            Route::post('/{checklist}/tasks', [OffboardingController::class, 'storeTask'])->name('tasks.store');
+            Route::patch('/tasks/{task}/status', [OffboardingController::class, 'updateTaskStatus'])->name('tasks.status');
+            Route::patch('/{checklist}/complete-exit', [OffboardingController::class, 'completeExit'])->name('complete-exit');
         });
     });
 
