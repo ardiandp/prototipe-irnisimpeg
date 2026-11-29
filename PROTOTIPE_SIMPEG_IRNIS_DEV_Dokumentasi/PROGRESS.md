@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P02 — Autentikasi, Role, Permission, dan Organisasi
-- **Current Task:** P02-T04 — Pembatasan data
+- **Current Task:** P02-T05 — Pengujian RBAC
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 37%
+- **Overall Progress:** 41%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `18ee9a8` (`P02-T02`)
+- **Last Commit:** `451ae88` (`P02-T03`)
 
 ## Keputusan Tetap
 
@@ -51,11 +51,26 @@
 | P01-T03 | Komponen UI reusable | DONE | `artisan test` (4/4 pass, 22 assertions) | `bc80eb1` |
 | P02-T01 | Autentikasi demo | DONE | `db:seed` & `artisan test` (10/10 pass) | `9057fde` |
 | P02-T02 | Struktur organisasi | DONE | `migrate`, `db:seed`, `artisan test` (14/14 pass) | `18ee9a8` |
-| P02-T03 | RBAC | DONE | `migrate`, `db:seed`, `artisan test` (17/17 pass) | Pending commit |
+| P02-T03 | RBAC | DONE | `migrate`, `db:seed`, `artisan test` (17/17 pass) | `451ae88` |
+| P02-T04 | Pembatasan data | DONE | `artisan test` (20/20 pass, 108 assertions) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P02-T04 — Pembatasan data
+- Status: DONE
+- Tujuan: menyediakan mekanisme pembatasan cakupan data (data scope) untuk Employee (data sendiri), Department Manager (tim/departemen yang dikelola), role fungsional, dan Super Admin/HR.
+- Implementasi:
+  - Membuat `app/Services/DataScopeService.php` (`resolveScope`, `hasGlobalEmployeeScope`, `managedDepartmentIds`, `canAccessDepartment`, `canAccessUserRecord`, `applyDepartmentOrSelfScope`).
+  - Menambahkan relasi `managedDepartments()` pada `app/Models/User.php`.
+  - Membuat `app/Policies/DepartmentPolicy.php` untuk otorisasi berbasis permission dan departemen yang dikelola.
+  - Menambahkan `tests/Feature/DataScopeTest.php` untuk menguji cakupan data seluruh role utama.
+- File yang dibuat/diubah: `app/Services/DataScopeService.php`, `app/Policies/DepartmentPolicy.php`, `app/Models/User.php`, `tests/Feature/DataScopeTest.php`.
+- Test/command: `C:\laragon\bin\php\php-8.4.22-nts-Win32-vs17-x64\php.exe artisan test` (unsandboxed) -> `20 passed (108 assertions)` in `2879ms`.
+- Hasil: Cakupan data per role terimplementasi dan teruji pada level service dan policy.
+- Acceptance criteria: Employee (self), Department Manager (department), role fungsional (modul sesuai kewenangan), dan Super Admin (all) terpenuhi.
+- Commit: Akan di-commit pada langkah ini (`[P02-T04]`).
 
 ### P02-T03 — RBAC
 - Status: DONE
@@ -212,6 +227,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P02-T01 | `php.exe artisan db:seed` & `php.exe artisan test` | PASS (10/10) | 10 tests, 43 assertions (auth, proteksi route, seeder 8 akun demo) |
 | 2026-11-29 | P02-T02 | `migrate`, `db:seed`, `artisan test` | PASS (14/14) | 14 tests, 68 assertions (struktur organisasi & hierarki) |
 | 2026-11-29 | P02-T03 | `migrate`, `db:seed`, `artisan test` | PASS (17/17) | 17 tests, 92 assertions (RBAC roles, permissions, 403, menu) |
+| 2026-11-29 | P02-T04 | `php.exe artisan test` | PASS (20/20) | 20 tests, 108 assertions (data scope & DepartmentPolicy) |
 
 ## Commit Log
 
@@ -225,6 +241,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P01-T03 | `bc80eb1` | `feat(ui): add reusable AdminLTE 4 components and dashboard placeholder [P01-T03]` |
 | P02-T01 | `9057fde` | `feat(auth): implement demo authentication and user seeder [P02-T01]` |
 | P02-T02 | `18ee9a8` | `feat(org): implement organization structure, hierarchy, and seeder [P02-T02]` |
+| P02-T03 | `451ae88` | `feat(rbac): implement roles, permissions, middleware, and menu filtering [P02-T03]` |
 
 ## Known Issues / Blockers
 
@@ -232,7 +249,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P02-T04 — Pembatasan data.
+P02-T05 — Pengujian RBAC.
 
 ## Cara Memperbarui File Ini
 
