@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P03 — Master Data Pegawai
-- **Current Task:** P03-T05 — Seeder pegawai
+- **Current Phase:** P04 — Workflow, Approval, Notifikasi, dan Audit
+- **Current Task:** P04-T01 — Model workflow sederhana
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 60%
+- **Overall Progress:** 64%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `01a8888` (`P03-T03`)
+- **Last Commit:** `bb4cb09` (`P03-T04`)
 
 ## Keputusan Tetap
 
@@ -29,7 +29,7 @@
 | P00 | Inspeksi Repository dan Fondasi | DONE |
 | P01 | Integrasi Layout AdminLTE 4 | DONE |
 | P02 | Autentikasi, Role, Permission, dan Organisasi | DONE |
-| P03 | Master Data Pegawai | IN_PROGRESS |
+| P03 | Master Data Pegawai | DONE |
 | P04 | Workflow, Approval, Notifikasi, dan Audit | TODO |
 | P05 | Recruitment, Onboarding, Offboarding | TODO |
 | P06 | Attendance, Shift, Leave, dan Overtime | TODO |
@@ -57,11 +57,25 @@
 | P03-T01 | Skema dan relasi employee | DONE | `migrate` & `artisan test` (33/33 pass) | `e43fe4c` |
 | P03-T02 | Employee CRUD | DONE | `artisan test` (36/36 pass, 223 assertions) | `110ad36` |
 | P03-T03 | Detail bertab | DONE | `artisan test` (39/39 pass, 241 assertions) | `01a8888` |
-| P03-T04 | Riwayat perubahan | DONE | `migrate` & `artisan test` (41/41 pass) | Pending commit |
+| P03-T04 | Riwayat perubahan | DONE | `migrate` & `artisan test` (41/41 pass) | `bb4cb09` |
+| P03-T05 | Seeder pegawai | DONE | `db:seed` & `artisan test` (42/42 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P03-T05 — Seeder pegawai
+- Status: DONE
+- Tujuan: menyediakan 100–150 pegawai dummy dengan struktur organisasi, jabatan, grade, dan relasi atasan-bawahan yang valid serta idempoten.
+- Implementasi:
+  - Membuat `database/seeders/EmployeeSeeder.php` (125 pegawai sintetis lintas 3 cabang dan 8 departemen, termasuk tautan ke seluruh 8 akun demo dan data keluarga/pendidikan awal).
+  - Memanggil `EmployeeSeeder::class` dari `DatabaseSeeder.php`.
+  - Menambahkan `tests/Feature/EmployeeSeederTest.php` untuk memverifikasi jumlah (125), validitas relasi atasan, tautan akun demo, dan idempotensi.
+- File yang dibuat/diubah: `database/seeders/EmployeeSeeder.php`, `database/seeders/DatabaseSeeder.php`, `tests/Feature/EmployeeSeederTest.php`.
+- Test/command: `php.exe artisan db:seed` & `php.exe artisan test` (unsandboxed) -> `42 passed (270 assertions)` in `7197ms`.
+- Hasil: Data demo pegawai siap digunakan dan fase P03 selesai.
+- Acceptance criteria: 100–150 pegawai dummy dengan struktur organisasi dan atasan valid.
+- Commit: Akan di-commit pada langkah ini (`[P03-T05]`).
 
 ### P03-T04 — Riwayat perubahan
 - Status: DONE
@@ -305,6 +319,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P03-T02 | `php.exe artisan test` | PASS (36/36) | 36 tests, 223 assertions (Employee CRUD, filter, validasi, RBAC/scope) |
 | 2026-11-29 | P03-T03 | `php.exe artisan test` | PASS (39/39) | 39 tests, 241 assertions (detail pegawai 7 tab & sub-data) |
 | 2026-11-29 | P03-T04 | `migrate` & `artisan test` | PASS (41/41) | 41 tests, 255 assertions (change log & safe deactivation) |
+| 2026-11-29 | P03-T05 | `db:seed` & `artisan test` | PASS (42/42) | 42 tests, 270 assertions (125 pegawai dummy & idempotensi) |
 
 ## Commit Log
 
@@ -324,6 +339,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P03-T01 | `e43fe4c` | `feat(employee): create employee schema, models, factory, and policy [P03-T01]` |
 | P03-T02 | `110ad36` | `feat(employee): implement employee CRUD, search, filter, and RBAC [P03-T02]` |
 | P03-T03 | `01a8888` | `feat(employee): implement 7-tab employee detail and sub-records [P03-T03]` |
+| P03-T04 | `bb4cb09` | `feat(employee): add change logs and safe deactivation without hard delete [P03-T04]` |
 
 ## Known Issues / Blockers
 
@@ -331,7 +347,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P03-T05 — Seeder pegawai.
+P04-T01 — Model workflow sederhana.
 
 ## Cara Memperbarui File Ini
 

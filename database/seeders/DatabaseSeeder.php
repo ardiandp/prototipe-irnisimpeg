@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             DemoUserSeeder::class,
             RbacSeeder::class,
             OrganizationSeeder::class,
+            EmployeeSeeder::class,
         ]);
     }
 }
