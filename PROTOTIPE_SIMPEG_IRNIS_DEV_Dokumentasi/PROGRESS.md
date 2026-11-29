@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P02 — Autentikasi, Role, Permission, dan Organisasi
-- **Current Task:** P02-T01 — Autentikasi demo
+- **Current Task:** P02-T02 — Struktur organisasi
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 25%
+- **Overall Progress:** 29%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `02d6c58` (`P01-T02`)
+- **Last Commit:** `bc80eb1` (`P01-T03`)
 
 ## Keputusan Tetap
 
@@ -28,7 +28,7 @@
 |---|---|---|
 | P00 | Inspeksi Repository dan Fondasi | DONE |
 | P01 | Integrasi Layout AdminLTE 4 | DONE |
-| P02 | Autentikasi, Role, Permission, dan Organisasi | TODO |
+| P02 | Autentikasi, Role, Permission, dan Organisasi | IN_PROGRESS |
 | P03 | Master Data Pegawai | TODO |
 | P04 | Workflow, Approval, Notifikasi, dan Audit | TODO |
 | P05 | Recruitment, Onboarding, Offboarding | TODO |
@@ -48,11 +48,27 @@
 | P00-T03 | Baseline aplikasi dan database | DONE | `migrate:status` & `artisan test` (2/2 pass) | `d52aa69` |
 | P01-T01 | Layout utama | DONE | `artisan test` (3/3 pass) | `9cfec3a` |
 | P01-T02 | Komponen navigasi | DONE | `artisan test` (3/3 pass, 15 assertions) | `02d6c58` |
-| P01-T03 | Komponen UI reusable | DONE | `artisan test` (4/4 pass, 22 assertions) | Pending commit |
+| P01-T03 | Komponen UI reusable | DONE | `artisan test` (4/4 pass, 22 assertions) | `bc80eb1` |
+| P02-T01 | Autentikasi demo | DONE | `db:seed` & `artisan test` (10/10 pass) | Pending commit |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P02-T01 — Autentikasi demo
+- Status: DONE
+- Tujuan: menyediakan autentikasi login/logout demo dengan layout AdminLTE 4, proteksi route authenticated, dan 8 akun demo awal.
+- Implementasi:
+  - Membuat `app/Http/Requests/Auth/LoginRequest.php` dan `app/Http/Controllers/Auth/AuthenticatedSessionController.php` (`create`, `store`, `destroy`).
+  - Membuat `resources/views/auth/login.blade.php` menggunakan `layouts.auth` AdminLTE 4 dengan daftar akun demo lokal.
+  - Melindungi route `/dashboard` dan `/logout` dengan middleware `auth`, serta `/login` dengan `guest` di `routes/web.php` (`/` mengarah ke `dashboard`).
+  - Membuat `database/seeders/DemoUserSeeder.php` (8 akun demo sesuai `DEMO_GUIDE.md` dengan password `password`) dan memanggilnya dari `DatabaseSeeder.php`; mendokumentasikan password demo di `DEMO_GUIDE.md`.
+  - Menambahkan `tests/Feature/Auth/AuthenticationTest.php` serta menyesuaikan `ExampleTest.php` dan `LayoutTest.php`.
+- File yang dibuat/diubah: `app/Http/Requests/Auth/LoginRequest.php`, `app/Http/Controllers/Auth/AuthenticatedSessionController.php`, `resources/views/auth/login.blade.php`, `database/seeders/DemoUserSeeder.php`, `database/seeders/DatabaseSeeder.php`, `routes/web.php`, `tests/Feature/Auth/AuthenticationTest.php`, `tests/Feature/ExampleTest.php`, `tests/Feature/LayoutTest.php`, `PROTOTIPE_SIMPEG_IRNIS_DEV_Dokumentasi/DEMO_GUIDE.md`.
+- Test/command: `php.exe artisan db:seed` & `php.exe artisan test` (unsandboxed) -> `10 passed (43 assertions)` in `6297ms`.
+- Hasil: Login/logout, validasi, proteksi route, dan seeder akun demo berjalan dengan baik.
+- Acceptance criteria: Akun demo dapat login/logout dan route terlindungi di server.
+- Commit: Akan di-commit pada langkah ini (`[P02-T01]`).
 
 ### P01-T03 — Komponen UI reusable
 - Status: DONE
@@ -160,6 +176,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | 2026-11-29 | P01-T01 | `php.exe artisan test` | PASS (3/3) | 3 tests, 8 assertions (`ExampleTest` + `LayoutTest`) |
 | 2026-11-29 | P01-T02 | `php.exe artisan test` | PASS (3/3) | 3 tests, 15 assertions (navigasi, sidebar, navbar, footer, asset lokal) |
 | 2026-11-29 | P01-T03 | `php.exe artisan test` | PASS (4/4) | 4 tests, 22 assertions (komponen UI reusable + `/dashboard`) |
+| 2026-11-29 | P02-T01 | `php.exe artisan db:seed` & `php.exe artisan test` | PASS (10/10) | 10 tests, 43 assertions (auth, proteksi route, seeder 8 akun demo) |
 
 ## Commit Log
 
@@ -170,6 +187,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 | P00-T03 | `d52aa69` | `docs(baseline): verify baseline migrations and tests [P00-T03]` |
 | P01-T01 | `9cfec3a` | `feat(layout): integrate AdminLTE 4 master layouts [P01-T01]` |
 | P01-T02 | `02d6c58` | `feat(nav): add AdminLTE 4 navigation partials and menu config [P01-T02]` |
+| P01-T03 | `bc80eb1` | `feat(ui): add reusable AdminLTE 4 components and dashboard placeholder [P01-T03]` |
 
 ## Known Issues / Blockers
 
@@ -177,7 +195,7 @@ Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Next Task
 
-P02-T01 — Autentikasi demo.
+P02-T02 — Struktur organisasi.
 
 ## Cara Memperbarui File Ini
 

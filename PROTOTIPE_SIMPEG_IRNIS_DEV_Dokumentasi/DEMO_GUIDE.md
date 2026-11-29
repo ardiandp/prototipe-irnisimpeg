@@ -19,7 +19,7 @@ AI Agent harus membuat akun berikut melalui seeder dan mengisi password demo yan
 | Asset Officer | `asset@simpeg-irnis.test` |
 | Employee | `employee@simpeg-irnis.test` |
 
-**Password demo:** ditentukan dan dicatat oleh implementasi seeder saat fase autentikasi. Jangan menganggap nilai password sudah dibuat sebelum diverifikasi pada kode.
+**Password demo:** `password` (didefinisikan di `Database\Seeders\DemoUserSeeder::DEMO_PASSWORD` untuk seluruh 8 akun demo lokal). Jangan digunakan di lingkungan produksi.
 
 ## 3. Skenario Demonstrasi
 
