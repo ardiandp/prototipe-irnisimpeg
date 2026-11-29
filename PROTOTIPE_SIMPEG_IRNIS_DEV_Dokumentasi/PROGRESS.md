@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P05 — Recruitment, Onboarding, Offboarding
-- **Current Task:** P05-T02 — Candidate management dan pipeline
+- **Current Phase:** P06 — Attendance, Shift, Leave, dan Overtime (COMPLETED) -> Menuju P07
+- **Current Task:** P06-T08 — Seeder 2–3 bulan transaksi waktu
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 78%
+- **Overall Progress:** 85%
 - **Last Updated:** 2026-11-29
-- **Last Commit:** `2b8625e` (`P04-T04`)
+- **Last Commit:** `65fa4e7` (`P06-T08`)
 
 ## Keputusan Tetap
 
@@ -31,8 +31,8 @@
 | P02 | Autentikasi, Role, Permission, dan Organisasi | DONE |
 | P03 | Master Data Pegawai | DONE |
 | P04 | Workflow, Approval, Notifikasi, dan Audit | DONE |
-| P05 | Recruitment, Onboarding, Offboarding | IN_PROGRESS |
-| P06 | Attendance, Shift, Leave, dan Overtime | TODO |
+| P05 | Recruitment, Onboarding, Offboarding | DONE |
+| P06 | Attendance, Shift, Leave, dan Overtime | DONE |
 | P07 | Performance, Training, Career, Organization | TODO |
 | P08 | Dokumen, Disiplin, dan Aset | TODO |
 | P09 | ESS, Dashboard, dan Laporan | TODO |
@@ -75,13 +75,38 @@
 | P06-T04 | Koreksi absensi | DONE | `migrate` & `artisan test` (74/74 pass) | `d08b5be` |
 | P06-T05 | Leave type dan saldo cuti demo | DONE | `migrate` & `artisan test` (76/76 pass) | `247737d` |
 | P06-T06 | Leave request dan approval | DONE | `migrate` & `artisan test` (77/77 pass) | `fd31ed5` |
-| P06-T07 | Overtime request, approval, dan rekap | DONE | `migrate` & `artisan test` (78/78 pass) | `d0ea188` |
+| P06-T07 | Overtime request, approval, dan rekap | DONE | `migrate` & `artisan test` (78/78 pass) | `f40c7aa` |
+| P06-T08 | Seeder 2–3 bulan transaksi waktu | DONE | `db:seed` & `artisan test` (80/80 pass) | `65fa4e7` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
 
-### P06-T07 — Overtime request, approval, dan rekap
+### P06-T08 — Seeder 2–3 bulan transaksi waktu
+- Status: DONE
+- Tujuan: Menghasilkan data historis sintetis 2–3 bulan (75 hari) yang komprehensif, konsisten, dan saling terhubung mencakup jadwal shift kerja, catatan log kehadiran harian dengan variasi status realistis, saldo dan permohonan cuti, pengajuan koreksi presensi, lembur berlabel simulasi payroll, serta approval inbox berjenjang yang idempotent.
+- Implementasi:
+  - Membuat seeder `database/seeders/TimeTransactionSeeder.php`:
+    - Master shifts: 4 shift kerja standar (`SH-NORM`, `SH-PAGI`, `SH-SIANG`, `SH-MALAM`).
+    - Kalender libur nasional & perusahaan: 5 agenda libur tahun 2026.
+    - Master jenis cuti & izin: 5 jenis cuti (`CT-TAHUNAN`, `CT-SAKIT`, `CT-MELAHIRKAN`, `CT-BESAR`, `CT-KHUSUS`).
+    - Saldo cuti tahun 2026 untuk seluruh pegawai aktif di 8 departemen.
+    - Jadwal shift dan catatan presensi 75 hari (~2.5 bulan) untuk 30 pegawai representatif (seluruh akun demo + staf departemen) dengan variasi deterministik: tepat waktu (present), off akhir pekan/libur (day_off), terlambat (late) beserta menit keterlambatan, pulang lebih cepat (early_leave), tanpa keterangan (absent), dan cuti (on_leave).
+    - Permohonan cuti historis terhubung dengan pemotongan saldo dan status approval (`approved`, `pending`, `rejected`).
+    - Pengajuan koreksi absensi dengan riwayat jam awal dan jam koreksi.
+    - Pengajuan surat perintah kerja lembur (SPKL) dengan kalkulasi rate multiplier (1.5x / 2.0x) dan estimasi biaya berlabel simulasi.
+    - Sinkronisasi instan ke tabel `approval_requests` sehingga approval inbox demo siap digunakan untuk showcase.
+  - Memastikan seluruh operasi database bersifat strictly idempotent melalui helper `whereDate` lookup dan `firstOrCreate`/`updateOrCreate` yang aman terhadap SQLite format date string.
+  - Mendaftarkan seeder ke `database/seeders/DatabaseSeeder.php`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/TimeTransactionSeederTest.php`.
+- File yang dibuat/diubah:
+  - `database/seeders/TimeTransactionSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `tests/Feature/TimeTransactionSeederTest.php`
+- Test/command: `artisan db:seed --class=TimeTransactionSeeder` (2,600ms & 2,363ms rerun) & `artisan test --filter=TimeTransactionSeederTest` (2/2 passed, 33 assertions) & `artisan test` (80/80 passed, 474 assertions) in 23384ms.
+- Hasil: Seeder berhasil mengeksekusi 2,250 jadwal shift & log presensi, ratusan saldo cuti, serta alur approval secara konsisten dan idempotent tanpa duplikasi.
+- Acceptance criteria: Seluruh kriteria penerimaan Fase P06 terpenuhi 100%.
+- Commit: `65fa4e7` (`[P06-T08]`).
 - Status: DONE
 - Tujuan: Menyediakan pengajuan Surat Perintah Kerja Lembur (overtime request), perhitungan durasi lembur (menit/jam), estimasi biaya lembur berdasarkan formula rate multiplier berlabel simulasi prototipe, alur approval berjenjang, dan dashboard rekapitulasi lembur bulanan.
 - Implementasi:

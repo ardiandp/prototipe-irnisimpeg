@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             RbacSeeder::class,
             OrganizationSeeder::class,
             EmployeeSeeder::class,
+            TimeTransactionSeeder::class,
         ]);
     }
 }
