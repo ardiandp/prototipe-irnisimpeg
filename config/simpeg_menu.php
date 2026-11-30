@@ -22,9 +22,12 @@ return [
     [
         'label' => 'Employee Self Service',
         'icon' => 'bi bi-person-badge',
-        'route' => 'ess.index',
         'active' => ['ess*'],
         'permission' => 'ess.view',
+        'children' => [
+            ['label' => 'Dashboard ESS', 'route' => 'ess.index', 'active' => ['ess']],
+            ['label' => 'Profil & Permohonan Data', 'route' => 'ess.profile.show', 'active' => ['ess/profile*']],
+        ],
     ],
     [
         'header' => 'ORGANISASI & PEGAWAI',

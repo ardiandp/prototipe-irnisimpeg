@@ -11,6 +11,7 @@ use App\Http\Controllers\Document\EmployeeDocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\Ess\EssDashboardController;
+use App\Http\Controllers\Ess\EssProfileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
@@ -50,6 +51,8 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('ess')->name('ess.')->middleware('permission:ess.view')->group(function () {
         Route::get('/', [EssDashboardController::class, 'index'])->name('index');
+        Route::get('/profile', [EssProfileController::class, 'show'])->name('profile.show');
+        Route::post('/profile/request', [EssProfileController::class, 'storeRequest'])->name('profile.request');
     });
 
     Route::get('/approvals', [ApprovalInboxController::class, 'index'])

@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P09 — ESS, Dashboard, dan Laporan
-- **Current Task:** P09-T01 — Dashboard employee
+- **Current Task:** P09-T02 — ESS profile dan request
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 99.0%
+- **Overall Progress:** 99.2%
 - **Last Updated:** 2026-12-01
-- **Last Commit:** `4a091fe` (`P09-T01`)
+- **Last Commit:** `52a6469` (`P09-T01`)
 
 ## Keputusan Tetap
 
@@ -89,11 +89,47 @@
 | P08-T04 | Master aset | DONE | `migrate`, `db:seed`, `artisan test` (141/141 pass, 732 assertions) | `2cb27f9` |
 | P08-T05 | Penyerahan dan pengembalian aset | DONE | `migrate`, `db:seed`, `artisan test` (147/147 pass, 751 assertions) | `3b9c52b` |
 | P08-T06 | Kontrol akses dokumen dan catatan sensitif | DONE | `artisan test` (156/156 pass, 788 assertions) | `f33ddd0` |
-| P09-T01 | Dashboard employee | DONE | `artisan test` (159/159 pass, 801 assertions) | `4a091fe` |
+| P09-T01 | Dashboard employee | DONE | `artisan test` (159/159 pass, 801 assertions) | `52a6469` |
+| P09-T02 | ESS profile dan request | DONE | `migrate`, `artisan test` (162/162 pass, 814 assertions) | `b6e1590` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P09-T02 — ESS profile dan request
+- Status: DONE
+- Tujuan: Menyediakan antarmuka tampilan profil lengkap mandiri bagi pegawai (data personal, pekerjaan, riwayat keluarga, pendidikan, dokumen terverifikasi), formulir pengajuan perubahan data mandiri (nomor telepon/WhatsApp, status pernikahan, alamat domisili, kontak darurat, serta alasan perubahan), riwayat status peninjauan permohonan, serta integrasi langsung ke sistem Approval Workflow inbox (`approval_requests`).
+- Implementasi:
+  - Membuat tabel migrasi `database/migrations/2026_11_29_000030_create_employee_profile_requests_table.php` untuk menyimpan rekaman pengajuan perubahan data (`employee_id`, `user_id`, `request_type`, `proposed_changes`, `reason`, `status`, `reviewed_by_user_id`, `reviewed_at`, `rejection_reason`).
+  - Membuat model `App\Models\EmployeeProfileRequest` dengan konstanta status (`pending`, `approved`, `rejected`), relasi `employee`, `user`, `reviewer`, casting data JSON, serta accessor styling badge AdminLTE 4.
+  - Membuat Form Request `App\Http\Requests\Ess\StoreProfileChangeRequest` untuk memvalidasi input pembaruan data dan alasan permohonan.
+  - Membuat controller `App\Http\Controllers\Ess\EssProfileController`:
+    - `show`: Menampilkan profil lengkap pegawai bertab (Personal, Pekerjaan, Keluarga, Pendidikan, Dokumen Terverifikasi) dan riwayat daftar permohonan perubahan data mandiri.
+    - `storeRequest`: Memvalidasi perbedaan nilai data, menyimpan record permohonan baru, otomatis menerbitkan antrean persetujuan ke `approval_requests` (Approval Inbox), dan mencatat audit log `ess.profile_change_requested`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/ess/profile/show.blade.php`:
+    - Kartu header profil dengan indikator status kepegawaian.
+    - Navigasi tab data komprehensif.
+    - Modal formulir pengajuan perubahan data mandiri dengan validasi form.
+    - Kartu linimasa riwayat status pengajuan dan catatan peninjauan HR.
+  - Mendaftarkan rute `GET /ess/profile` (`ess.profile.show`) dan `POST /ess/profile/request` (`ess.profile.request`) pada `routes/web.php` dan menyempurnakan navigasi submenu di `config/simpeg_menu.php`.
+  - Menulis dan menjalankan Feature Test komprehensif di `tests/Feature/EssProfileTest.php`:
+    - Uji penampilan halaman profil mandiri beserta data sub-rekamannya.
+    - Uji pengajuan permohonan pembaruan profil yang berhasil dan otomatis terhubung ke antrean Approval Request.
+    - Uji penolakan permohonan bila tidak ada perbedaan nilai data profil yang diajukan.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000030_create_employee_profile_requests_table.php`
+  - `app/Models/EmployeeProfileRequest.php`
+  - `app/Http/Requests/Ess/StoreProfileChangeRequest.php`
+  - `app/Http/Controllers/Ess/EssProfileController.php`
+  - `resources/views/ess/profile/show.blade.php`
+  - `routes/web.php`
+  - `config/simpeg_menu.php`
+  - `tests/Feature/EssProfileTest.php`
+  - `PROTOTIPE_SIMPEG_IRNIS_DEV_Dokumentasi/PROGRESS.md`
+- Test/command: `artisan test --filter=EssProfileTest` (3/3 passed, 13 assertions) & `artisan test` (162/162 passed, 814 assertions).
+- Hasil: Halaman profil ESS dan pengajuan pembaruan data mandiri berfungsi 100% mulus dengan integrasi approval workflow.
+- Acceptance criteria: Seluruh kriteria penerimaan P09-T02 terpenuhi 100%.
+- Commit: `b6e1590` (`[P09-T02]`).
 
 ### P09-T01 — Dashboard employee
 - Status: DONE
