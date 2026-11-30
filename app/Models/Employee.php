@@ -156,6 +156,11 @@ class Employee extends Model
         return $this->hasMany(PerformanceAppraisal::class, 'evaluator_employee_id');
     }
 
+    public function trainingParticipations(): HasMany
+    {
+        return $this->hasMany(TrainingParticipant::class)->orderByDesc('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

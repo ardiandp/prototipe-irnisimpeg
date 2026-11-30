@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P07 — Performance, Training, Career, Organization
-- **Current Task:** P07-T03 — Katalog dan jadwal training
+- **Current Task:** P07-T04 — Peserta dan riwayat training
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 92%
+- **Overall Progress:** 93%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `58f1d08` (`P07-T03`)
+- **Last Commit:** `a4af7f5` (`P07-T04`)
 
 ## Keputusan Tetap
 
@@ -80,10 +80,52 @@
 | P07-T01 | Periode dan indikator kinerja | DONE | `migrate`, `db:seed`, `artisan test` (87/87 pass) | `3d1d1ea` |
 | P07-T02 | Self assessment dan penilaian atasan | DONE | `migrate`, `db:seed`, `artisan test` (93/93 pass) | `0e0d512` |
 | P07-T03 | Katalog dan jadwal training | DONE | `migrate`, `db:seed`, `artisan test` (99/99 pass) | `58f1d08` |
+| P07-T04 | Peserta dan riwayat training | DONE | `migrate`, `db:seed`, `artisan test` (106/106 pass) | `a4af7f5` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P07-T04 — Peserta dan riwayat training
+- Status: DONE
+- Tujuan: Menyediakan manajemen pendaftaran peserta pelatihan (batch enrolment), riwayat kehadiran dan penilaian (pre-test & post-test score), penentuan status kelulusan (passed/failed), penerbitan nomor sertifikat kompetensi, serta survei feedback kepuasan pelatihan.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000024_create_training_participants_table.php` untuk tabel `training_participants` lengkap dengan unique constraint compound `[training_schedule_id, employee_id]`.
+  - Membuat model `TrainingParticipant` (dengan konstanta status `registered`, `attended`, `passed`, `failed`, `cancelled`, accessor badge status & label, relasi `schedule`, `employee`, `registeredBy`).
+  - Menghubungkan relasi `TrainingSchedule::participants()`, helper `registeredCount()`, `availableSeats()`, serta `Employee::trainingParticipations()`.
+  - Membuat Form Request:
+    - `RegisterTrainingParticipantRequest`: Validasi pendaftaran multi-peserta, kuota kelas, dan otorisasi `training.manage`.
+    - `UpdateTrainingParticipantResultRequest`: Validasi presensi kehadiran, pre-test, post-test, kelulusan, dan nomor sertifikat.
+    - `SubmitTrainingFeedbackRequest`: Validasi rating bintang (1-5) dan review kepuasan peserta.
+  - Membuat controller `App\Http\Controllers\Training\TrainingParticipantController`:
+    - `index`: Menyajikan 4 metrik ringkasan statistik (Total Peserta, Peserta Lulus, Rata-rata Skor Post-Test, Kepuasan Pelatihan), filter interaktif (batch, departemen, status kelulusan, pencarian nama/NIP/sertifikat), formulir collapsible pendaftaran multi-pegawai, dan tabel riwayat.
+    - `store`: Validasi sisa kuota batch, pendaftaran massal peserta dalam transaksi database, dan pencatatan audit log `training.participants_registered`.
+    - `updateResult`: Pembaruan nilai pre/post-test, persentase kehadiran, kelulusan, dan nomor sertifikat dengan pencatatan audit log `training.participant_result_updated`.
+    - `submitFeedback`: Input evaluasi kepuasan peserta dan ulasan materi dengan audit log `training.feedback_submitted`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/training/participants/index.blade.php` lengkap dengan kartu ringkasan counter, indikator visual progres kehadiran, diff skor pre-to-post test, modal evaluasi nilai & kelulusan, serta modal survei kepuasan bintang.
+  - Memperbarui rute di `routes/web.php` dan mengaktifkan submenu 'Peserta & Riwayat' di `config/simpeg_menu.php`.
+  - Membuat seeder `database/seeders/TrainingParticipantSeeder.php` yang mengisi 55 catatan peserta riil lintas seluruh batch pelatihan (lulus, bersertifikat, sedang berlangsung, dan terjadwal) dengan variasi nilai dan feedback kepuasan.
+  - Mendaftarkan seeder ke `database/seeders/DatabaseSeeder.php`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/TrainingParticipantTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000024_create_training_participants_table.php`
+  - `app/Models/TrainingParticipant.php`
+  - `app/Models/TrainingSchedule.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Training/RegisterTrainingParticipantRequest.php`
+  - `app/Http/Requests/Training/UpdateTrainingParticipantResultRequest.php`
+  - `app/Http/Requests/Training/SubmitTrainingFeedbackRequest.php`
+  - `app/Http/Controllers/Training/TrainingParticipantController.php`
+  - `database/seeders/TrainingParticipantSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `resources/views/training/participants/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/TrainingParticipantTest.php`
+- Test/command: `artisan migrate --force`, `artisan db:seed --class=TrainingParticipantSeeder` (55 peserta terisi), `artisan test --filter=TrainingParticipantTest` (7/7 passed, 29 assertions) & `artisan test` (106/106 passed, 583 assertions).
+- Hasil: Fungsionalitas pendaftaran peserta, penilaian, kelulusan, sertifikat, dan feedback pelatihan bekerja 100% mulus sesuai spesifikasi PRD & panduan AdminLTE 4.
+- Acceptance criteria: Seluruh kriteria penerimaan P07-T04 terpenuhi 100%.
+- Commit: `a4af7f5` (`[P07-T04]`).
 
 ### P07-T03 — Katalog dan jadwal training
 - Status: DONE

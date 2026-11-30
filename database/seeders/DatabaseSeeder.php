@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             PerformancePeriodSeeder::class,
             PerformanceAppraisalSeeder::class,
             TrainingSeeder::class,
+            TrainingParticipantSeeder::class,
         ]);
     }
 }

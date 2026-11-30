@@ -130,8 +130,8 @@ return [
         'active' => ['training*'],
         'permission' => 'training.view',
         'children' => [
-            ['label' => 'Katalog & Jadwal', 'route' => 'training.index', 'active' => ['training', 'training/courses*']],
-            ['label' => 'Peserta & Riwayat', 'route' => 'training.index', 'active' => ['training/participants*']],
+            ['label' => 'Katalog & Jadwal', 'route' => 'training.index', 'active' => ['training', 'training/courses*', 'training/schedules*']],
+            ['label' => 'Peserta & Riwayat', 'route' => 'training.participants.index', 'active' => ['training/participants*']],
         ],
     ],
     [

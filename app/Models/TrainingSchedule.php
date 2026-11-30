@@ -52,4 +52,19 @@ class TrainingSchedule extends Model
     {
         return $this->belongsTo(User::class, 'created_by_user_id');
     }
+
+    public function participants(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TrainingParticipant::class);
+    }
+
+    public function registeredCount(): int
+    {
+        return $this->participants()->where('status', '!=', TrainingParticipant::STATUS_CANCELLED)->count();
+    }
+
+    public function availableSeats(): int
+    {
+        return max(0, $this->max_participants - $this->registeredCount());
+    }
 }
