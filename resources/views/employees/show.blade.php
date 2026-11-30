@@ -82,6 +82,11 @@
           </button>
         </li>
         <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'career-history' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-career-history" type="button" role="tab">
+            Riwayat Karier ({{ $employee->careerTransitions->count() }})
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
           <button class="nav-link {{ $activeTab === 'history' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-history" type="button" role="tab">
             History ({{ $employee->changeLogs->count() }})
           </button>
@@ -285,7 +290,63 @@
           </div>
         </div>
 
-        {{-- Tab 8: Change History --}}
+        {{-- Tab 8: Career & Organization History --}}
+        <div class="tab-pane fade {{ $activeTab === 'career-history' ? 'show active' : '' }}" id="tab-career-history" role="tabpanel">
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Tanggal Efektif &amp; SK</th>
+                  <th class="text-center">Jenis</th>
+                  <th>Struktur Asal (Lama)</th>
+                  <th>Struktur Tujuan (Baru)</th>
+                  <th>Alasan &amp; Pertimbangan</th>
+                  <th>Ditetapkan Oleh</th>
+                </tr>
+              </thead>
+              <tbody>
+                @forelse ($employee->careerTransitions as $t)
+                  <tr>
+                    <td>
+                      <div class="fw-semibold text-primary">{{ $t->letter_number }}</div>
+                      <div class="small text-muted">{{ $t->effective_date->format('d M Y') }}</div>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge {{ $t->type_badge }}">{{ $t->type_label }}</span>
+                    </td>
+                    <td>
+                      <div class="small fw-semibold">{{ $t->oldPosition->name ?? '-' }}</div>
+                      <div class="small text-muted">{{ $t->oldDepartment->name ?? '-' }} &bull; {{ $t->oldBranch->name ?? '-' }}</div>
+                      @if ($t->oldJobGrade)
+                        <div class="small text-muted">Grade: {{ $t->oldJobGrade->code }}</div>
+                      @endif
+                    </td>
+                    <td>
+                      <div class="small fw-semibold text-primary">{{ $t->newPosition->name ?? '-' }}</div>
+                      <div class="small text-muted">{{ $t->newDepartment->name ?? '-' }} &bull; {{ $t->newBranch->name ?? '-' }}</div>
+                      @if ($t->newJobGrade)
+                        <div class="small text-muted">Grade: {{ $t->newJobGrade->code }}</div>
+                      @endif
+                    </td>
+                    <td>
+                      <div class="small">{{ $t->reason }}</div>
+                      @if ($t->notes)
+                        <div class="small text-muted fst-italic">"{{ $t->notes }}"</div>
+                      @endif
+                    </td>
+                    <td class="small">{{ $t->approvedBy?->name ?? 'Direksi / HRD' }}</td>
+                  </tr>
+                @empty
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-3">Belum ada riwayat mutasi, promosi, atau demosi untuk pegawai ini.</td>
+                  </tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {{-- Tab 9: Change History --}}
         <div class="tab-pane fade {{ $activeTab === 'history' ? 'show active' : '' }}" id="tab-history" role="tabpanel">
           <x-table>
             <x-slot:head>

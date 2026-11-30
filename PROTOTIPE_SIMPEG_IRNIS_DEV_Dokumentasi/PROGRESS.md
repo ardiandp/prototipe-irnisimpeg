@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P07 — Performance, Training, Career, Organization
-- **Current Task:** P07-T05 — Mutasi/promosi/demosi
+- **Current Task:** P07-T06 — Histori organisasi dan jabatan
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 94%
+- **Overall Progress:** 95%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `b09d9cc` (`P07-T05`)
+- **Last Commit:** `16f4eb9` (`P07-T06`)
 
 ## Keputusan Tetap
 
@@ -33,7 +33,7 @@
 | P04 | Workflow, Approval, Notifikasi, dan Audit | DONE |
 | P05 | Recruitment, Onboarding, Offboarding | DONE |
 | P06 | Attendance, Shift, Leave, dan Overtime | DONE |
-| P07 | Performance, Training, Career, Organization | IN_PROGRESS |
+| P07 | Performance, Training, Career, Organization | DONE |
 | P08 | Dokumen, Disiplin, dan Aset | TODO |
 | P09 | ESS, Dashboard, dan Laporan | TODO |
 | P10 | System Administration dan Data Demo Terpadu | TODO |
@@ -81,11 +81,38 @@
 | P07-T02 | Self assessment dan penilaian atasan | DONE | `migrate`, `db:seed`, `artisan test` (93/93 pass) | `0e0d512` |
 | P07-T03 | Katalog dan jadwal training | DONE | `migrate`, `db:seed`, `artisan test` (99/99 pass) | `58f1d08` |
 | P07-T04 | Peserta dan riwayat training | DONE | `migrate`, `db:seed`, `artisan test` (106/106 pass) | `1755353` |
-| P07-T05 | Mutasi/promosi/demosi | DONE | `migrate`, `db:seed`, `artisan test` (113/113 pass) | `b09d9cc` |
+| P07-T05 | Mutasi/promosi/demosi | DONE | `migrate`, `db:seed`, `artisan test` (113/113 pass) | `9e04976` |
+| P07-T06 | Histori organisasi dan jabatan | DONE | `migrate`, `artisan test` (117/117 pass) | `16f4eb9` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P07-T06 — Histori organisasi dan jabatan
+- Status: DONE
+- Tujuan: Menyediakan visualisasi bagan struktur organisasi hierarkis (org chart tree reporting line), sebaran headcount pegawai per unit departemen & kantor cabang, linimasa pergerakan organisasi terkini, serta tab riwayat karier komprehensif pada detail pegawai.
+- Implementasi:
+  - Memperbarui `app/Http/Controllers/EmployeeController::show` untuk memuat relasi eager-loading lengkap `careerTransitions` (beserta cabang, departemen, jabatan, job grade lama dan baru, serta approver SK).
+  - Merancang Tab `Riwayat Karier` pada `resources/views/employees/show.blade.php` yang menampilkan rekam jejak historis SK mutasi, promosi, dan demosi pegawai secara kronologis tanpa menimpa data lama.
+  - Membuat controller `App\Http\Controllers\Organization\OrganizationStructureController`:
+    - `index`: Menyajikan 4 kartu metrik counter (Departemen Aktif, Total Posisi/Jabatan, Total Pegawai, Riwayat Transisi), pohon bagan hierarki posisi reporting line bertingkat (Top Level Executive -> Managerial -> Tim), sebaran unit kerja & kantor cabang, serta log linimasa pergerakan organisasi terkini.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/organization/structure/index.blade.php` lengkap dengan kartu hierarki reporting line, lencana jabatan managerial/struktural, dan tabulasi responsif.
+  - Mendaftarkan rute `/organization/structure` pada `routes/web.php` dan memperbarui menu navigasi di `config/simpeg_menu.php` dengan submenu 'Bagan Struktur'.
+  - Menyelaraskan izin RBAC di `database/seeders/RbacSeeder.php` dengan prinsip data scope departemen.
+  - Menambahkan pengujian komprehensif di `tests/Feature/OrganizationStructureAndHistoryTest.php`.
+- File yang dibuat/diubah:
+  - `app/Http/Controllers/EmployeeController.php`
+  - `app/Http/Controllers/Organization/OrganizationStructureController.php`
+  - `resources/views/employees/show.blade.php`
+  - `resources/views/organization/structure/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `database/seeders/RbacSeeder.php`
+  - `tests/Feature/OrganizationStructureAndHistoryTest.php`
+- Test/command: `artisan test --filter=OrganizationStructureAndHistoryTest` (4/4 passed, 15 assertions) & `artisan test` (117/117 passed, 633 assertions).
+- Hasil: Visualisasi bagan struktur organisasi dan tab histori karier pegawai berfungsi 100%, mempertahankan seluruh jejak pergerakan organisasi terdahulu sesuai kriteria demo PRD.
+- Acceptance criteria: Seluruh kriteria penerimaan P07-T06 terpenuhi 100%, menyelesaikan Fase P07 (Performance, Training, Career, Organization) secara utuh.
+- Commit: `16f4eb9` (`[P07-T06]`).
 
 ### P07-T05 — Mutasi/promosi/demosi
 - Status: DONE

@@ -122,6 +122,15 @@ class EmployeeController extends Controller
             'educations',
             'workHistories',
             'changeLogs.changedBy',
+            'careerTransitions.oldBranch',
+            'careerTransitions.newBranch',
+            'careerTransitions.oldDepartment',
+            'careerTransitions.newDepartment',
+            'careerTransitions.oldPosition',
+            'careerTransitions.newPosition',
+            'careerTransitions.oldJobGrade',
+            'careerTransitions.newJobGrade',
+            'careerTransitions.approvedBy',
         ]);
 
         return view('employees.show', compact('employee'));

@@ -9,6 +9,7 @@ use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
+use App\Http\Controllers\Organization\OrganizationStructureController;
 use App\Http\Controllers\Organization\PositionController;
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Attendance\AttendanceCorrectionController;
@@ -200,6 +201,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('organization')->name('organization.')->group(function () {
         Route::middleware('permission:organization.view')->group(function () {
+            Route::get('/structure', [OrganizationStructureController::class, 'index'])->name('structure.index');
             Route::get('/branches', [BranchController::class, 'index'])->name('branches.index');
             Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
             Route::get('/positions', [PositionController::class, 'index'])->name('positions.index');

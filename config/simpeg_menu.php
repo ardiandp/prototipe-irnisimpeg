@@ -35,6 +35,7 @@ return [
         'active' => ['organization*'],
         'permission' => 'organization.view',
         'children' => [
+            ['label' => 'Bagan Struktur', 'route' => 'organization.structure.index', 'active' => ['organization/structure*']],
             ['label' => 'Perusahaan & Cabang', 'route' => 'organization.branches.index', 'active' => ['organization/branches*']],
             ['label' => 'Departemen', 'route' => 'organization.departments.index', 'active' => ['organization/departments*']],
             ['label' => 'Jabatan & Grade', 'route' => 'organization.positions.index', 'active' => ['organization/positions*']],
