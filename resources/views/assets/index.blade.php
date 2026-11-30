@@ -85,16 +85,19 @@
         <h5 class="card-title mb-0 fw-bold">
           <i class="bi bi-boxes me-2 text-primary"></i> Daftar Master Aset Perusahaan
         </h5>
-        @if (auth()->user()?->hasPermission('asset.manage'))
-          <div class="d-flex gap-2">
+        <div class="d-flex gap-2">
+          <a href="{{ route('assets.assignments.index') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-left-right me-1"></i> Penyerahan &amp; Pengembalian
+          </a>
+          @if (auth()->user()?->hasPermission('asset.manage'))
             <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modalAddCategory">
               <i class="bi bi-folder-plus me-1"></i> Tambah Kategori
             </button>
             <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalAddAsset">
               <i class="bi bi-plus-circle me-1"></i> Registrasi Aset Baru
             </button>
-          </div>
-        @endif
+          @endif
+        </div>
       </div>
 
       <!-- Filter Bar -->

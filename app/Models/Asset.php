@@ -65,6 +65,11 @@ class Asset extends Model
         return $this->belongsTo(Employee::class, 'current_employee_id');
     }
 
+    public function assignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(AssetAssignment::class)->orderByDesc('assigned_date')->orderByDesc('id');
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {

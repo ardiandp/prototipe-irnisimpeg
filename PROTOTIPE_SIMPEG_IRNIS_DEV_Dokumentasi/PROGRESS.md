@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P08 — Dokumen, Disiplin, dan Aset
-- **Current Task:** P08-T04 — Master aset
+- **Current Task:** P08-T05 — Penyerahan dan pengembalian aset
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 97.5%
+- **Overall Progress:** 98.0%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `4e9bb1a` (`P08-T04`)
+- **Last Commit:** `e6c1a82` (`P08-T05`)
 
 ## Keputusan Tetap
 
@@ -86,11 +86,49 @@
 | P08-T01 | Kategori dan dokumen pegawai | DONE | `migrate`, `db:seed`, `artisan test` (125/125 pass) | `7a57046` |
 | P08-T02 | Masa berlaku dan kelengkapan dokumen | DONE | `artisan test` (130/130 pass) | `094fa80` |
 | P08-T03 | Catatan disiplin | DONE | `migrate`, `db:seed`, `artisan test` (135/135 pass, 711 assertions) | `bc6c12a` |
-| P08-T04 | Master aset | DONE | `migrate`, `db:seed`, `artisan test` (141/141 pass, 732 assertions) | `4e9bb1a` |
+| P08-T04 | Master aset | DONE | `migrate`, `db:seed`, `artisan test` (141/141 pass, 732 assertions) | `2cb27f9` |
+| P08-T05 | Penyerahan dan pengembalian aset | DONE | `migrate`, `db:seed`, `artisan test` (147/147 pass, 751 assertions) | `e6c1a82` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P08-T05 — Penyerahan dan pengembalian aset
+- Status: DONE
+- Tujuan: Menyediakan pencatatan transaksi serah terima perangkat/aset perusahaan kepada pegawai (handover BAST), riwayat pemegang aset lengkap dengan kondisi fisik saat diserahkan dan saat dikembalikan, mekanisme pengembalian aset (return BAST), pembaruan otomatis status ketersediaan master aset (tersedia di gudang / karantina servis), serta audit log komprehensif.
+- Implementasi:
+  - Membuat tabel migrasi `database/migrations/2026_11_29_000029_create_asset_assignments_table.php` untuk menyimpan riwayat serah terima aset (`asset_id`, `employee_id`, `handover_number`, `assigned_date`, `condition_on_assignment`, `assignment_notes`, `assigned_by_user_id`, `returned_date`, `return_number`, `condition_on_return`, `return_notes`, `received_by_user_id`, `status`).
+  - Membuat model `App\Models\AssetAssignment` dengan konstanta status (`active`, `returned`, `lost`), relasi `asset`, `employee`, `assignedBy`, `receivedBy`, serta accessor styling badge AdminLTE 4.
+  - Menghubungkan relasi `Asset::assignments()` dan `Employee::assetAssignments()`.
+  - Membuat Form Request:
+    - `HandoverAssetRequest`: Validasi penyerahan aset, nomor BAST serah, tanggal, kondisi awal, dan pencegahan aset yang sedang dipinjamkan diserahkan kembali tanpa pengembalian.
+    - `ReturnAssetRequest`: Validasi pengembalian aset, nomor BAST kembali, kondisi fisik pasca pakai, catatan kelengkapan, dan penentuan status inventaris berikutnya (`available`, `maintenance`, `disposed`).
+  - Membuat controller `App\Http\Controllers\Asset\AssetAssignmentController`:
+    - `index`: Menyajikan 4 metrik statistik (Total Transaksi Alokasi, Sedang Dipinjamkan, Sudah Dikembalikan, Aset Bebas di Gudang), filter status alokasi, pencarian teks (nomor BAST, kode/nama aset, nama pegawai), modal penyerahan aset baru dengan pemilihan aset yang berstatus "Tersedia di Gudang", modal form pengembalian aset, serta modal rincian berita acara penyerahan & pengembalian.
+    - `handover`: Mengelola transaksi database serah terima aset, memperbarui status aset master menjadi `assigned`, mengaitkan `current_employee_id`, dan mencatat audit log `asset.handover`.
+    - `processReturn`: Mengelola transaksi pengembalian aset, memperbarui status riwayat menjadi `returned`, mengembalikan status aset master (menjadi `available` atau `maintenance`), mengosongkan `current_employee_id`, dan mencatat audit log `asset.returned`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/assets/assignments/index.blade.php` dan menambahkan tombol navigasi silang ke master aset.
+  - Mengupdate rute `/assets/assignments` dan `/assets/assignments/{assignment}/return` pada `routes/web.php` dan menyempurnakan struktur menu treeview di `config/simpeg_menu.php`.
+  - Memperbarui seeder `database/seeders/AssetSeeder.php` untuk mengenerate otomatis 7 transaksi alokasi aktif dan 3 transaksi riwayat pengembalian aset masa lalu dengan data realistis.
+  - Membuat pengujian fitur komprehensif di `tests/Feature/AssetAssignmentTest.php` (pengujian otorisasi, penolakan akses peran tanpa izin, alur penyerahan aset, pencegahan penyerahan aset yang sedang dipinjam, alur pengembalian aset ke gudang, dan pengembalian aset untuk perbaikan).
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000029_create_asset_assignments_table.php`
+  - `app/Models/AssetAssignment.php`
+  - `app/Models/Asset.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Asset/HandoverAssetRequest.php`
+  - `app/Http/Requests/Asset/ReturnAssetRequest.php`
+  - `app/Http/Controllers/Asset/AssetAssignmentController.php`
+  - `resources/views/assets/assignments/index.blade.php`
+  - `resources/views/assets/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `database/seeders/AssetSeeder.php`
+  - `tests/Feature/AssetAssignmentTest.php`
+- Test/command: `artisan test --filter=AssetAssignmentTest` (6/6 passed, 19 assertions) & `artisan test` (147/147 passed, 751 assertions).
+- Hasil: Modul penyerahan dan pengembalian aset beroperasi 100% mulus dengan pelacakan BAST dua arah dan sinkronisasi real-time ke master inventaris.
+- Acceptance criteria: Seluruh kriteria penerimaan P08-T05 terpenuhi 100%.
+- Commit: `e6c1a82` (`[P08-T05]`).
 
 ### P08-T04 — Master aset
 - Status: DONE

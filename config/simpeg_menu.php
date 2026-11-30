@@ -165,9 +165,12 @@ return [
     [
         'label' => 'Aset Perusahaan',
         'icon' => 'bi bi-laptop',
-        'route' => 'assets.index',
         'active' => ['assets*'],
         'permission' => 'asset.view',
+        'children' => [
+            ['label' => 'Master Aset & Inventaris', 'route' => 'assets.index', 'active' => ['assets']],
+            ['label' => 'Penyerahan & Pengembalian', 'route' => 'assets.assignments.index', 'active' => ['assets/assignments*']],
+        ],
     ],
     [
         'header' => 'LAPORAN & SISTEM',

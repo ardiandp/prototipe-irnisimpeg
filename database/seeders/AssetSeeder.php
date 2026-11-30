@@ -3,10 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\Asset;
+use App\Models\AssetAssignment;
 use App\Models\AssetCategory;
 use App\Models\Branch;
 use App\Models\Company;
 use App\Models\Employee;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -20,6 +22,7 @@ class AssetSeeder extends Seeder
         $company = Company::first();
         $branches = Branch::all();
         $employees = Employee::where('is_active', true)->orderBy('id')->get();
+        $assetOfficer = User::whereHas('roles', fn ($q) => $q->whereIn('name', ['asset_officer', 'hr_manager', 'super_admin']))->first() ?? User::first();
 
         $categoriesData = [
             [
@@ -308,7 +311,7 @@ class AssetSeeder extends Seeder
 
             $branchId = $branches->isNotEmpty() ? $branches[$idx % $branches->count()]->id : null;
 
-            Asset::firstOrCreate(
+            $createdAsset = Asset::firstOrCreate(
                 ['asset_code' => $assetData['asset_code']],
                 [
                     'name' => $assetData['name'],
@@ -327,6 +330,94 @@ class AssetSeeder extends Seeder
                     'notes' => $assetData['notes'],
                 ]
             );
+
+            // Jika aset saat ini assigned, buatkan record asset_assignment aktif
+            if ($employeeId && $assetData['status'] === Asset::STATUS_ASSIGNED) {
+                $assignedDate = Carbon::parse($assetData['purchase_date'])->addDays(3);
+                $handoverNo = sprintf('BAST-HO-%s-%04d', $assignedDate->format('Ym'), $idx + 1);
+
+                AssetAssignment::firstOrCreate(
+                    [
+                        'asset_id' => $createdAsset->id,
+                        'employee_id' => $employeeId,
+                        'status' => AssetAssignment::STATUS_ACTIVE,
+                    ],
+                    [
+                        'handover_number' => $handoverNo,
+                        'assigned_date' => $assignedDate->format('Y-m-d'),
+                        'condition_on_assignment' => $assetData['condition'],
+                        'assignment_notes' => 'Penyerahan perlengkapan kerja dinas standar.',
+                        'assigned_by_user_id' => $assetOfficer?->id,
+                    ]
+                );
+            }
+        }
+
+        // Buat beberapa riwayat aset yang sudah dikembalikan (returned) untuk simulasi histori
+        $returnedSamples = [
+            [
+                'asset_code' => 'AST-LPT-2026-006', // Laptop cadangan eks pegawai
+                'employee_index' => 8,
+                'assigned_date' => Carbon::now()->subMonths(7)->format('Y-m-d'),
+                'returned_date' => Carbon::now()->subMonths(2)->format('Y-m-d'),
+                'handover_number' => 'BAST-HO-202604-0091',
+                'return_number' => 'BAST-RET-202609-0012',
+                'condition_on_assignment' => Asset::CONDITION_GOOD,
+                'condition_on_return' => Asset::CONDITION_GOOD,
+                'assignment_notes' => 'Perangkat onboarding pegawai masa percobaan.',
+                'return_notes' => 'Pengembalian inventaris pasca mutasi divisi operasional.',
+            ],
+            [
+                'asset_code' => 'AST-LPT-2026-008', // Laptop eks pegawai yang rusak
+                'employee_index' => 9,
+                'assigned_date' => Carbon::now()->subMonths(18)->format('Y-m-d'),
+                'returned_date' => Carbon::now()->subMonths(3)->format('Y-m-d'),
+                'handover_number' => 'BAST-HO-202505-0044',
+                'return_number' => 'BAST-RET-202608-0023',
+                'condition_on_assignment' => Asset::CONDITION_GOOD,
+                'condition_on_return' => Asset::CONDITION_UNDER_REPAIR,
+                'assignment_notes' => 'Penyerahan laptop kerja tim software.',
+                'return_notes' => 'Dikembalikan dengan keluhan baterai drop dan servis berkala.',
+            ],
+            [
+                'asset_code' => 'AST-MON-2026-002', // Monitor di gudang eks pegawai
+                'employee_index' => 10,
+                'assigned_date' => Carbon::now()->subMonths(12)->format('Y-m-d'),
+                'returned_date' => Carbon::now()->subMonths(4)->format('Y-m-d'),
+                'handover_number' => 'BAST-HO-202511-0078',
+                'return_number' => 'BAST-RET-202607-0034',
+                'condition_on_assignment' => Asset::CONDITION_GOOD,
+                'condition_on_return' => Asset::CONDITION_GOOD,
+                'assignment_notes' => 'Monitor penunjang display kerja kantor.',
+                'return_notes' => 'Pengembalian lengkap dengan kabel power dan HDMI.',
+            ],
+        ];
+
+        foreach ($returnedSamples as $ret) {
+            $ast = Asset::where('asset_code', $ret['asset_code'])->first();
+            $emp = isset($employees[$ret['employee_index']]) ? $employees[$ret['employee_index']] : null;
+
+            if ($ast && $emp) {
+                AssetAssignment::firstOrCreate(
+                    [
+                        'handover_number' => $ret['handover_number'],
+                    ],
+                    [
+                        'asset_id' => $ast->id,
+                        'employee_id' => $emp->id,
+                        'assigned_date' => $ret['assigned_date'],
+                        'condition_on_assignment' => $ret['condition_on_assignment'],
+                        'assignment_notes' => $ret['assignment_notes'],
+                        'assigned_by_user_id' => $assetOfficer?->id,
+                        'returned_date' => $ret['returned_date'],
+                        'return_number' => $ret['return_number'],
+                        'condition_on_return' => $ret['condition_on_return'],
+                        'return_notes' => $ret['return_notes'],
+                        'received_by_user_id' => $assetOfficer?->id,
+                        'status' => AssetAssignment::STATUS_RETURNED,
+                    ]
+                );
+            }
         }
     }
 }

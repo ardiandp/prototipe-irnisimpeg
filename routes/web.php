@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Asset\AssetAssignmentController;
 use App\Http\Controllers\Asset\AssetController;
 use App\Http\Controllers\Career\CareerTransitionController;
 use App\Http\Controllers\Discipline\DisciplinaryActionController;
@@ -233,12 +234,15 @@ Route::middleware('auth')->group(function () {
     Route::prefix('assets')->name('assets.')->group(function () {
         Route::middleware('permission:asset.view')->group(function () {
             Route::get('/', [AssetController::class, 'index'])->name('index');
+            Route::get('/assignments', [AssetAssignmentController::class, 'index'])->name('assignments.index');
         });
 
         Route::middleware('permission:asset.manage')->group(function () {
             Route::post('/', [AssetController::class, 'store'])->name('store');
             Route::put('/{asset}', [AssetController::class, 'update'])->name('update');
             Route::post('/categories', [AssetController::class, 'storeCategory'])->name('categories.store');
+            Route::post('/assignments/handover', [AssetAssignmentController::class, 'handover'])->name('assignments.handover');
+            Route::put('/assignments/{assignment}/return', [AssetAssignmentController::class, 'processReturn'])->name('assignments.return');
         });
     });
 
