@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P08 — Dokumen, Disiplin, dan Aset
-- **Current Task:** P08-T06 — Kontrol akses dokumen dan catatan sensitif
+- **Current Phase:** P09 — ESS, Dashboard, dan Laporan
+- **Current Task:** P09-T01 — Dashboard employee
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 98.5%
-- **Last Updated:** 2026-11-30
-- **Last Commit:** `3b9c52b` (`P08-T05`)
+- **Overall Progress:** 99.0%
+- **Last Updated:** 2026-12-01
+- **Last Commit:** `4a091fe` (`P09-T01`)
 
 ## Keputusan Tetap
 
@@ -35,7 +35,7 @@
 | P06 | Attendance, Shift, Leave, dan Overtime | DONE |
 | P07 | Performance, Training, Career, Organization | DONE |
 | P08 | Dokumen, Disiplin, dan Aset | DONE |
-| P09 | ESS, Dashboard, dan Laporan | TODO |
+| P09 | ESS, Dashboard, dan Laporan | IN_PROGRESS |
 | P10 | System Administration dan Data Demo Terpadu | TODO |
 | P11 | QA, UAT Internal, dan Demo Readiness | TODO |
 
@@ -88,11 +88,50 @@
 | P08-T03 | Catatan disiplin | DONE | `migrate`, `db:seed`, `artisan test` (135/135 pass, 711 assertions) | `bc6c12a` |
 | P08-T04 | Master aset | DONE | `migrate`, `db:seed`, `artisan test` (141/141 pass, 732 assertions) | `2cb27f9` |
 | P08-T05 | Penyerahan dan pengembalian aset | DONE | `migrate`, `db:seed`, `artisan test` (147/147 pass, 751 assertions) | `3b9c52b` |
-| P08-T06 | Kontrol akses dokumen dan catatan sensitif | DONE | `artisan test` (156/156 pass, 788 assertions) | `3f03b57` |
+| P08-T06 | Kontrol akses dokumen dan catatan sensitif | DONE | `artisan test` (156/156 pass, 788 assertions) | `f33ddd0` |
+| P09-T01 | Dashboard employee | DONE | `artisan test` (159/159 pass, 801 assertions) | `4a091fe` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P09-T01 — Dashboard employee
+- Status: DONE
+- Tujuan: Menyediakan antarmuka dashboard mandiri bagi pegawai (Employee Self Service / ESS Dashboard) yang menampilkan data aktual dari database untuk pegawai yang sedang login (identitas diri, NIP, jabatan, atasan langsung, jadwal shift & presensi hari ini, simulasi check-in/out, ringkasan saldo cuti aktif, rekapitulasi kehadiran bulanan, riwayat pengajuan cuti & lembur terkini, perangkat kerja/aset yang dipegang, serta notifikasi in-app).
+- Implementasi:
+  - Membuat controller `App\Http\Controllers\Ess\EssDashboardController`:
+    - Mengambil data pegawai terhubung ke user yang login (`$user->employee`).
+    - Mengambil jadwal shift hari ini (`EmployeeShiftSchedule`) dan catatan presensi check-in/out hari ini (`AttendanceRecord`).
+    - Mengagregasi saldo cuti aktif (`EmployeeLeaveBalance` & `LeaveType`).
+    - Mengagregasi pengajuan terakhir mandiri: 5 permohonan cuti (`LeaveRequest`) dan 5 permohonan lembur (`OvertimeRequest`).
+    - Menghitung metrik kehadiran bulan berjalan (tepat waktu, terlambat, izin/cuti/sakit, dan mangkir).
+    - Menampilkan daftar aset inventaris yang sedang dipinjamkan kepada pegawai (`$employee->assignedAssets`).
+    - Menampilkan notifikasi belum dibaca milik pengguna (`AppNotification`).
+  - Merancang antarmuka AdminLTE 4 di `resources/views/ess/dashboard.blade.php`:
+    - Banner profil ramah pengguna dengan NIP, jabatan, divisi, dan atasan.
+    - Widget presensi hari ini dengan tombol simulasi presensi demo.
+    - Widget saldo cuti dengan visualisasi sisa hari.
+    - Widget metrik rekapitulasi kehadiran bulanan.
+    - Tabel riwayat permohonan cuti dan lembur terkini.
+    - Tabel perangkat kerja/inventaris yang dialokasikan.
+    - Widget notifikasi aktivitas sistem terkini.
+  - Mendaftarkan rute `GET /ess` dengan penamaan `ess.index` di `routes/web.php` di bawah middleware otorisasi `permission:ess.view`.
+  - Memastikan menu sidebar di `config/simpeg_menu.php` aktif dan terhubung ke `route('ess.index')`.
+  - Menulis dan menjalankan Feature Test komprehensif di `tests/Feature/EssDashboardTest.php`:
+    - Uji penolakan akses untuk pengguna tanpa wewenang `ess.view`.
+    - Uji penampilan data profil pegawai pemilik akun.
+    - Uji keakuratan penampilan data aktual presensi, saldo cuti, dan pengajuan dari database.
+- File yang dibuat/diubah:
+  - `app/Http/Controllers/Ess/EssDashboardController.php`
+  - `resources/views/ess/dashboard.blade.php`
+  - `routes/web.php`
+  - `config/simpeg_menu.php`
+  - `tests/Feature/EssDashboardTest.php`
+  - `PROTOTIPE_SIMPEG_IRNIS_DEV_Dokumentasi/PROGRESS.md`
+- Test/command: `artisan test --filter=EssDashboardTest` (3/3 passed, 13 assertions) & `artisan test` (159/159 passed, 801 assertions).
+- Hasil: Dashboard Employee Self Service (ESS) berfungsi 100% mulus dengan data dinamis real-time dari database.
+- Acceptance criteria: Seluruh kriteria penerimaan P09-T01 terpenuhi 100%.
+- Commit: `4a091fe` (`[P09-T01]`).
 
 ### P08-T06 — Kontrol akses dokumen dan catatan sensitif
 - Status: DONE

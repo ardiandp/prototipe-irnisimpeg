@@ -10,6 +10,7 @@ use App\Http\Controllers\Discipline\DisciplinaryActionController;
 use App\Http\Controllers\Document\EmployeeDocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeProfileController;
+use App\Http\Controllers\Ess\EssDashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organization\BranchController;
 use App\Http\Controllers\Organization\DepartmentController;
@@ -46,6 +47,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    Route::prefix('ess')->name('ess.')->middleware('permission:ess.view')->group(function () {
+        Route::get('/', [EssDashboardController::class, 'index'])->name('index');
+    });
 
     Route::get('/approvals', [ApprovalInboxController::class, 'index'])
         ->middleware('permission:approval.view')
