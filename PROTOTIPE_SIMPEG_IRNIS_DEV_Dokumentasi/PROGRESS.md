@@ -5,12 +5,12 @@
 ## Status Proyek
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
-- **Current Phase:** P07 — Performance, Training, Career, Organization
-- **Current Task:** P07-T06 — Histori organisasi dan jabatan
+- **Current Phase:** P08 — Dokumen, Disiplin, dan Aset
+- **Current Task:** P08-T01 — Kategori dan dokumen pegawai
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 95%
+- **Overall Progress:** 96%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `16f4eb9` (`P07-T06`)
+- **Last Commit:** `7e47b15` (`P08-T01`)
 
 ## Keputusan Tetap
 
@@ -34,7 +34,7 @@
 | P05 | Recruitment, Onboarding, Offboarding | DONE |
 | P06 | Attendance, Shift, Leave, dan Overtime | DONE |
 | P07 | Performance, Training, Career, Organization | DONE |
-| P08 | Dokumen, Disiplin, dan Aset | TODO |
+| P08 | Dokumen, Disiplin, dan Aset | IN_PROGRESS |
 | P09 | ESS, Dashboard, dan Laporan | TODO |
 | P10 | System Administration dan Data Demo Terpadu | TODO |
 | P11 | QA, UAT Internal, dan Demo Readiness | TODO |
@@ -82,11 +82,57 @@
 | P07-T03 | Katalog dan jadwal training | DONE | `migrate`, `db:seed`, `artisan test` (99/99 pass) | `58f1d08` |
 | P07-T04 | Peserta dan riwayat training | DONE | `migrate`, `db:seed`, `artisan test` (106/106 pass) | `1755353` |
 | P07-T05 | Mutasi/promosi/demosi | DONE | `migrate`, `db:seed`, `artisan test` (113/113 pass) | `9e04976` |
-| P07-T06 | Histori organisasi dan jabatan | DONE | `migrate`, `artisan test` (117/117 pass) | `16f4eb9` |
+| P07-T06 | Histori organisasi dan jabatan | DONE | `migrate`, `artisan test` (117/117 pass) | `087ed41` |
+| P08-T01 | Kategori dan dokumen pegawai | DONE | `migrate`, `db:seed`, `artisan test` (125/125 pass) | `7e47b15` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P08-T01 — Kategori dan dokumen pegawai
+- Status: DONE
+- Tujuan: Menyediakan manajemen kategori dokumen kepatuhan kepegawaian (KTP, NPWP, KK, Ijazah, PKWT, NDA, Sertifikasi, MCU, BPJS) dan pengelolaan berkas dokumen pegawai (upload file aman pada direktori privat, tanggal terbit & masa berlaku/kedaluwarsa, verifikasi HR, download/preview aman terotorisasi, dan tab integrasi dokumen pada master detail pegawai).
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000026_create_document_tables.php` untuk tabel `document_categories` dan `employee_documents`.
+  - Membuat model `DocumentCategory` (dengan atribut `is_required`, `has_expiry`, `is_active`) dan `EmployeeDocument` (dengan konstanta status `verified`, `pending`, `rejected`, `expired`, format ukuran file, accessor peringatan kedaluwarsa, relasi ke `Employee`, `DocumentCategory`, `User`).
+  - Menghubungkan relasi `Employee::documents()`.
+  - Membuat Form Requests:
+    - `StoreDocumentCategoryRequest`: Validasi kode unik kategori dan parameter kewajiban & kedaluwarsa.
+    - `StoreEmployeeDocumentRequest`: Validasi upload berkas (maksimal 10MB; tipe PDF, JPG, PNG, DOC, DOCX), nomor dokumen, tanggal terbit & kedaluwarsa.
+    - `VerifyEmployeeDocumentRequest`: Validasi keputusan verifikasi HR (`verified`, `pending`, `rejected`) beserta catatan pemeriksaan.
+  - Membuat controller `App\Http\Controllers\Document\EmployeeDocumentController`:
+    - `index`: Menyajikan 4 metrik counter ringkasan (Total Dokumen, Terverifikasi, Kedaluwarsa Segera, Kategori Aktif), filter kategori, departemen, status (termasuk filter dokumen kedaluwarsa dan mendekati habis), tab ganda (Berkas Dokumen dan Master Kategori), serta modal verifikasi.
+    - `storeCategory` & `toggleCategory`: Penambahan master kategori dan toggle aktivasi dengan audit log `document.category_created` dan `document.category_toggled`.
+    - `store`: Menyimpan berkas upload secara aman ke storage privat (`storage/app/private/documents/...`), bukan direktori publik tanpa kontrol, dengan audit log `document.uploaded`.
+    - `download` & `preview`: Menyajikan berkas secara terkontrol dengan verifikasi izin ketat (`document.view` atau pemilik dokumen yang bersangkutan).
+    - `verify`: Memperbarui status verifikasi berkas dengan catatan HR dan audit log `document.verified`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/documents/index.blade.php` lengkap dengan kartu ringkasan statistik, filter, indikator file, lencana status kedaluwarsa, dan modal verifikasi.
+  - Memperbarui Tab `Documents` pada `resources/views/employees/show.blade.php` yang menampilkan tabel berkas dokumen yang terunggah milik pegawai terkait lengkap dengan tombol download dan preview.
+  - Memperbarui rute di `routes/web.php` (`/documents/*`) dan memastikan menu sidebar di `config/simpeg_menu.php`.
+  - Membuat seeder `database/seeders/DocumentCategorySeeder.php` (9 kategori berkas resmi) dan `database/seeders/EmployeeDocumentSeeder.php` yang mengisikan 59 berkas dokumen sintetis pegawai riil di storage privat.
+  - Mendaftarkan kedua seeder ke `database/seeders/DatabaseSeeder.php`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/EmployeeDocumentTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000026_create_document_tables.php`
+  - `app/Models/DocumentCategory.php`
+  - `app/Models/EmployeeDocument.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Document/StoreDocumentCategoryRequest.php`
+  - `app/Http/Requests/Document/StoreEmployeeDocumentRequest.php`
+  - `app/Http/Requests/Document/VerifyEmployeeDocumentRequest.php`
+  - `app/Http/Controllers/Document/EmployeeDocumentController.php`
+  - `app/Http/Controllers/EmployeeController.php`
+  - `database/seeders/DocumentCategorySeeder.php`
+  - `database/seeders/EmployeeDocumentSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `resources/views/documents/index.blade.php`
+  - `resources/views/employees/show.blade.php`
+  - `routes/web.php`
+  - `tests/Feature/EmployeeDocumentTest.php`
+- Test/command: `artisan migrate --force`, `artisan db:seed --class=DocumentCategorySeeder`, `artisan db:seed --class=EmployeeDocumentSeeder` (59 berkas terisi), `artisan test --filter=EmployeeDocumentTest` (8/8 passed, 34 assertions) & `artisan test` (125/125 passed, 667 assertions).
+- Hasil: Pengelolaan kategori dan berkas dokumen pegawai terimplementasi secara aman, terverifikasi, dan terintegrasi 100% pada tampilan detail pegawai.
+- Acceptance criteria: Seluruh kriteria penerimaan P08-T01 terpenuhi 100%.
+- Commit: `7e47b15` (`[P08-T01]`).
 
 ### P07-T06 — Histori organisasi dan jabatan
 - Status: DONE

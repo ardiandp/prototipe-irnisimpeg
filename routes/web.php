@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Career\CareerTransitionController;
+use App\Http\Controllers\Document\EmployeeDocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\NotificationController;
@@ -197,6 +198,22 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:career.manage')->group(function () {
             Route::post('/', [CareerTransitionController::class, 'store'])->name('store');
         });
+    });
+
+    Route::prefix('documents')->name('documents.')->group(function () {
+        Route::middleware('permission:document.view')->group(function () {
+            Route::get('/', [EmployeeDocumentController::class, 'index'])->name('index');
+        });
+
+        Route::middleware('permission:document.manage')->group(function () {
+            Route::post('/', [EmployeeDocumentController::class, 'store'])->name('store');
+            Route::post('/categories', [EmployeeDocumentController::class, 'storeCategory'])->name('categories.store');
+            Route::patch('/categories/{category}/toggle', [EmployeeDocumentController::class, 'toggleCategory'])->name('categories.toggle');
+            Route::put('/{document}/verify', [EmployeeDocumentController::class, 'verify'])->name('verify');
+        });
+
+        Route::get('/{document}/download', [EmployeeDocumentController::class, 'download'])->name('download');
+        Route::get('/{document}/preview', [EmployeeDocumentController::class, 'preview'])->name('preview');
     });
 
     Route::prefix('organization')->name('organization.')->group(function () {

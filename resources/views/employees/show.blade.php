@@ -73,7 +73,7 @@
         </li>
         <li class="nav-item" role="presentation">
           <button class="nav-link {{ $activeTab === 'documents' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-documents" type="button" role="tab">
-            Documents
+            Documents ({{ $employee->documents->count() }})
           </button>
         </li>
         <li class="nav-item" role="presentation">
@@ -276,9 +276,61 @@
 
         {{-- Tab 6: Documents --}}
         <div class="tab-pane fade {{ $activeTab === 'documents' ? 'show active' : '' }}" id="tab-documents" role="tabpanel">
-          <div class="alert alert-light border mb-0">
-            <i class="bi bi-folder2-open me-2"></i>
-            Daftar dokumen pegawai (KTP sintetis, kontrak, sertifikat, masa berlaku) akan terintegrasi pada modul <strong>Dokumen Pegawai (Fase P08)</strong>.
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Kategori &amp; Judul Berkas</th>
+                  <th>Nomor Dokumen</th>
+                  <th>Ukuran</th>
+                  <th>Masa Berlaku</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-end">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                @forelse ($employee->documents as $doc)
+                  <tr>
+                    <td>
+                      <span class="badge bg-secondary-subtle text-dark border me-1">{{ $doc->category->name }}</span>
+                      <strong>{{ $doc->title }}</strong>
+                      <div class="small text-muted">{{ $doc->file_name }}</div>
+                    </td>
+                    <td><code>{{ $doc->document_number ?? '-' }}</code></td>
+                    <td class="small">{{ $doc->formatted_file_size }}</td>
+                    <td>
+                      @if ($doc->expiry_date)
+                        <div class="small">s/d {{ $doc->expiry_date->format('d/m/Y') }}</div>
+                        @if ($doc->is_expired)
+                          <span class="badge bg-danger">Kedaluwarsa</span>
+                        @elseif ($doc->is_expiring_soon)
+                          <span class="badge bg-warning text-dark">Habis dlm {{ (int) $doc->expiry_date->diffInDays(now()) }} hari</span>
+                        @endif
+                      @else
+                        <span class="small text-muted">Seumur Hidup</span>
+                      @endif
+                    </td>
+                    <td class="text-center">
+                      <span class="badge {{ $doc->status_badge }}">{{ $doc->status_label }}</span>
+                    </td>
+                    <td class="text-end">
+                      <div class="btn-group btn-group-sm">
+                        <a href="{{ route('documents.preview', $doc) }}" target="_blank" class="btn btn-outline-secondary" title="Preview">
+                          <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ route('documents.download', $doc) }}" class="btn btn-outline-primary" title="Download">
+                          <i class="bi bi-download"></i>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                @empty
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-3">Belum ada berkas dokumen yang terunggah untuk pegawai ini.</td>
+                  </tr>
+                @endforelse
+              </tbody>
+            </table>
           </div>
         </div>
 

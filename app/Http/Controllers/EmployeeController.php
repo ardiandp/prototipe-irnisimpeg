@@ -121,6 +121,8 @@ class EmployeeController extends Controller
             'families',
             'educations',
             'workHistories',
+            'documents.category',
+            'documents.verifiedBy',
             'changeLogs.changedBy',
             'careerTransitions.oldBranch',
             'careerTransitions.newBranch',
