@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Asset\AssetController;
 use App\Http\Controllers\Career\CareerTransitionController;
 use App\Http\Controllers\Discipline\DisciplinaryActionController;
 use App\Http\Controllers\Document\EmployeeDocumentController;
@@ -226,6 +227,18 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:discipline.manage')->group(function () {
             Route::post('/', [DisciplinaryActionController::class, 'store'])->name('store');
             Route::patch('/{discipline}/status', [DisciplinaryActionController::class, 'updateStatus'])->name('status');
+        });
+    });
+
+    Route::prefix('assets')->name('assets.')->group(function () {
+        Route::middleware('permission:asset.view')->group(function () {
+            Route::get('/', [AssetController::class, 'index'])->name('index');
+        });
+
+        Route::middleware('permission:asset.manage')->group(function () {
+            Route::post('/', [AssetController::class, 'store'])->name('store');
+            Route::put('/{asset}', [AssetController::class, 'update'])->name('update');
+            Route::post('/categories', [AssetController::class, 'storeCategory'])->name('categories.store');
         });
     });
 

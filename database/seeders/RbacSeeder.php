@@ -100,6 +100,7 @@ class RbacSeeder extends Seeder
                     'career.view', 'career.manage',
                     'document.view', 'document.manage',
                     'discipline.view', 'discipline.manage',
+                    'asset.view', 'asset.manage',
                     'report.view',
                 ],
             ],

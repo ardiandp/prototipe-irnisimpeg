@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P08 — Dokumen, Disiplin, dan Aset
-- **Current Task:** P08-T03 — Catatan disiplin
+- **Current Task:** P08-T04 — Master aset
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 97.0%
+- **Overall Progress:** 97.5%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `bfa3731` (`P08-T03`)
+- **Last Commit:** `4e9bb1a` (`P08-T04`)
 
 ## Keputusan Tetap
 
@@ -85,11 +85,57 @@
 | P07-T06 | Histori organisasi dan jabatan | DONE | `migrate`, `artisan test` (117/117 pass) | `087ed41` |
 | P08-T01 | Kategori dan dokumen pegawai | DONE | `migrate`, `db:seed`, `artisan test` (125/125 pass) | `7a57046` |
 | P08-T02 | Masa berlaku dan kelengkapan dokumen | DONE | `artisan test` (130/130 pass) | `094fa80` |
-| P08-T03 | Catatan disiplin | DONE | `migrate`, `db:seed`, `artisan test` (135/135 pass, 711 assertions) | `bfa3731` |
+| P08-T03 | Catatan disiplin | DONE | `migrate`, `db:seed`, `artisan test` (135/135 pass, 711 assertions) | `bc6c12a` |
+| P08-T04 | Master aset | DONE | `migrate`, `db:seed`, `artisan test` (141/141 pass, 732 assertions) | `4e9bb1a` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P08-T04 — Master aset
+- Status: DONE
+- Tujuan: Menyediakan manajemen data induk aset & inventaris perusahaan (kategori aset, kode unik aset, nomor seri, merek, tipe, kondisi fisik, status alokasi, cabang lokasi, biaya perolehan, spesifikasi teknis), pencatatan aset terintegrasi ke profil kepegawaian, formulir registrasi & edit aset, serta otorisasi RBAC peran `asset_officer`, `hr_manager`, dan `super_admin`.
+- Implementasi:
+  - Membuat tabel migrasi `database/migrations/2026_11_29_000028_create_assets_tables.php` untuk `asset_categories` dan `assets` lengkap dengan foreign key constraints ke `companies`, `branches`, dan `employees`.
+  - Membuat model `App\Models\AssetCategory` dan `App\Models\Asset` lengkap dengan konstanta status (`available`, `assigned`, `maintenance`, `disposed`, `lost`), kondisi fisik (`good`, `fair`, `damaged`, `under_repair`, `disposed`), accessor badge dan label AdminLTE 4, serta relasi `category`, `branch`, `company`, dan `currentEmployee`.
+  - Menambahkan relasi `Employee::assignedAssets()` pada `App\Models\Employee`.
+  - Menambahkan alokasi permission `asset.view` dan `asset.manage` untuk `hr_staff` di `database/seeders/RbacSeeder.php` (selain role bawaan `asset_officer`).
+  - Membuat Form Request:
+    - `StoreAssetCategoryRequest`: Validasi pembuatan kategori aset baru.
+    - `StoreAssetRequest`: Validasi registrasi master aset baru dengan pencegahan duplikasi kode aset dan serial number.
+    - `UpdateAssetRequest`: Validasi pembaruan data dan status pemeliharaan aset.
+  - Membuat controller `App\Http\Controllers\Asset\AssetController`:
+    - `index`: Menyajikan 4 kartu counter statistik (Total Aset Tercatat, Digunakan Pegawai, Tersedia di Gudang, Dalam Perbaikan), filter multi-parameter (kategori, status alokasi, kondisi fisik, dan pencarian teks nama/kode/serial/pemegang), modal registrasi aset baru, modal tambah kategori, modal edit aset, serta modal rincian spesifikasi teknis.
+    - `store`: Menyimpan aset baru ke database dengan pencatatan audit log `asset.created`.
+    - `update`: Memperbarui data/status aset dengan pencatatan audit log `asset.updated`.
+    - `storeCategory`: Menyimpan kategori aset baru dengan pencatatan audit log `asset.category_created`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/assets/index.blade.php`.
+  - Mengintegrasikan tab **Aset & Inventaris** pada detail profil pegawai di `resources/views/employees/show.blade.php` sehingga riwayat perangkat yang dipinjamkan langsung teragregasi.
+  - Mendaftarkan rute `/assets` di `routes/web.php` dan memastikan menu sidebar di `config/simpeg_menu.php`.
+  - Membuat seeder `database/seeders/AssetSeeder.php` yang mengisi 6 kategori aset dan 15 aset sintetis realistis (laptop ThinkPad/MacBook/Dell/HP, monitor UltraSharp/LG, ponsel lapangan Samsung, PC desktop HP ProDesk, router MikroTik, dan kendaraan dinas Avanza/Vario) lintas berbagai status dan cabang.
+  - Mendaftarkan `AssetSeeder::class` di `database/seeders/DatabaseSeeder.php`.
+  - Membuat pengujian fitur komprehensif di `tests/Feature/AssetTest.php` (pengujian akses izin, pencegahan akses peran tidak berwenang, registrasi aset, pembaruan aset, penambahan kategori, dan tampilan tab detail profil pegawai).
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000028_create_assets_tables.php`
+  - `app/Models/AssetCategory.php`
+  - `app/Models/Asset.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Asset/StoreAssetCategoryRequest.php`
+  - `app/Http/Requests/Asset/StoreAssetRequest.php`
+  - `app/Http/Requests/Asset/UpdateAssetRequest.php`
+  - `app/Http/Controllers/Asset/AssetController.php`
+  - `app/Http/Controllers/EmployeeController.php`
+  - `resources/views/assets/index.blade.php`
+  - `resources/views/employees/show.blade.php`
+  - `database/seeders/RbacSeeder.php`
+  - `database/seeders/AssetSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `routes/web.php`
+  - `tests/Feature/AssetTest.php`
+- Test/command: `artisan test --filter=AssetTest` (6/6 passed, 21 assertions) & `artisan test` (141/141 passed, 732 assertions).
+- Hasil: Modul master aset dan kategori inventaris berfungsi 100% mulus dengan pelacakan fisik dan pemegang pegawai.
+- Acceptance criteria: Seluruh kriteria penerimaan P08-T04 terpenuhi 100%.
+- Commit: `4e9bb1a` (`[P08-T04]`).
 
 ### P08-T03 — Catatan disiplin
 - Status: DONE

@@ -86,6 +86,11 @@
             Riwayat Karier ({{ $employee->careerTransitions->count() }})
           </button>
         </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {{ $activeTab === 'assets' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-assets" type="button" role="tab">
+            Aset &amp; Inventaris ({{ $employee->assignedAssets->count() }})
+          </button>
+        </li>
         @if (auth()->user()?->hasPermission('discipline.view'))
           <li class="nav-item" role="presentation">
             <button class="nav-link {{ $activeTab === 'discipline' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-discipline" type="button" role="tab">
@@ -462,6 +467,64 @@
             </div>
           </div>
         @endif
+
+        {{-- Tab Aset & Inventaris Pegawai --}}
+        <div class="tab-pane fade {{ $activeTab === 'assets' ? 'show active' : '' }}" id="tab-assets" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0 fw-semibold text-primary"><i class="bi bi-laptop me-1"></i> Daftar Perangkat &amp; Aset yang Dialokasikan</h6>
+            @if (auth()->user()?->hasPermission('asset.manage'))
+              <a href="{{ route('assets.index') }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Kelola Master Aset
+              </a>
+            @endif
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Kode Aset</th>
+                  <th>Nama Perangkat</th>
+                  <th>Kategori &amp; Merek</th>
+                  <th>Nomor Seri</th>
+                  <th>Kondisi Fisik</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @forelse ($employee->assignedAssets as $asset)
+                  <tr>
+                    <td class="fw-bold font-monospace text-primary">{{ $asset->asset_code }}</td>
+                    <td>
+                      <div class="fw-semibold">{{ $asset->name }}</div>
+                      @if ($asset->model_type)
+                        <div class="small text-muted">{{ $asset->model_type }}</div>
+                      @endif
+                    </td>
+                    <td>
+                      <div><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ $asset->category?->name }}</span></div>
+                      <small class="text-muted">{{ $asset->brand ?? '-' }}</small>
+                    </td>
+                    <td class="font-monospace small">{{ $asset->serial_number ?? '-' }}</td>
+                    <td>
+                      <span class="badge {{ $asset->condition_badge }}">
+                        {{ $asset->condition_label }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge {{ $asset->status_badge }}">
+                        {{ $asset->status_label }}
+                      </span>
+                    </td>
+                  </tr>
+                @empty
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-3">Tidak ada aset atau perangkat perusahaan yang sedang dipinjamkan kepada pegawai ini.</td>
+                  </tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         {{-- Tab 9: Change History --}}
         <div class="tab-pane fade {{ $activeTab === 'history' ? 'show active' : '' }}" id="tab-history" role="tabpanel">

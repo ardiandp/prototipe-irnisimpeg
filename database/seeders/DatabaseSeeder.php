@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             DocumentCategorySeeder::class,
             EmployeeDocumentSeeder::class,
             DisciplinaryActionSeeder::class,
+            AssetSeeder::class,
         ]);
     }
 }

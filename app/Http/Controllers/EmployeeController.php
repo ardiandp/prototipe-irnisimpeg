@@ -134,6 +134,7 @@ class EmployeeController extends Controller
             'careerTransitions.newJobGrade',
             'careerTransitions.approvedBy',
             'disciplinaryActions.authorizedBy',
+            'assignedAssets.category',
         ]);
 
         return view('employees.show', compact('employee'));
