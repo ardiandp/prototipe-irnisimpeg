@@ -203,6 +203,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('documents')->name('documents.')->group(function () {
         Route::middleware('permission:document.view')->group(function () {
             Route::get('/', [EmployeeDocumentController::class, 'index'])->name('index');
+            Route::get('/compliance', [EmployeeDocumentController::class, 'compliance'])->name('compliance');
         });
 
         Route::middleware('permission:document.manage')->group(function () {

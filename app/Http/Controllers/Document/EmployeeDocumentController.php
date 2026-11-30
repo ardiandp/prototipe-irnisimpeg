@@ -98,6 +98,145 @@ class EmployeeDocumentController extends Controller
         ));
     }
 
+    public function compliance(Request $request): View
+    {
+        $today = Carbon::today();
+
+        // 1. Master Kategori Wajib
+        $requiredCategories = DocumentCategory::where('is_required', true)
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get();
+        $totalRequired = max(1, $requiredCategories->count());
+
+        // 2. Query Pegawai dengan dokumen
+        $empQuery = Employee::where('is_active', true)
+            ->with(['department', 'position', 'branch', 'documents.category']);
+
+        if ($request->filled('department_id')) {
+            $empQuery->where('department_id', $request->query('department_id'));
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->query('search');
+            $empQuery->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('employee_number', 'like', "%{$search}%");
+            });
+        }
+
+        $allEmployees = $empQuery->orderBy('full_name')->get();
+
+        // 3. Hitung Matriks Kepatuhan per Pegawai
+        $complianceRecords = $allEmployees->map(function ($emp) use ($requiredCategories, $totalRequired, $today) {
+            $verifiedDocs = $emp->documents->where('status', EmployeeDocument::STATUS_VERIFIED);
+            $verifiedCategoryIds = $verifiedDocs->pluck('document_category_id')->unique()->toArray();
+
+            $fulfilledCount = 0;
+            $matrix = [];
+            foreach ($requiredCategories as $cat) {
+                $isFulfilled = in_array($cat->id, $verifiedCategoryIds);
+                if ($isFulfilled) {
+                    $fulfilledCount++;
+                }
+                $doc = $verifiedDocs->firstWhere('document_category_id', $cat->id);
+                $matrix[$cat->id] = [
+                    'fulfilled' => $isFulfilled,
+                    'document' => $doc,
+                    'is_expired' => $doc?->expiry_date && $doc->expiry_date->lt($today),
+                    'is_expiring_soon' => $doc?->expiry_date && $doc->expiry_date->gte($today) && $doc->expiry_date->diffInDays($today) <= 30,
+                ];
+            }
+
+            $percentage = round(($fulfilledCount / $totalRequired) * 100);
+            $hasExpired = $emp->documents->contains(fn ($d) => $d->expiry_date && $d->expiry_date->lt($today));
+            $hasExpiringSoon = $emp->documents->contains(fn ($d) => $d->expiry_date && $d->expiry_date->gte($today) && $d->expiry_date->diffInDays($today) <= 30);
+
+            return [
+                'employee' => $emp,
+                'fulfilled_count' => $fulfilledCount,
+                'total_required' => $totalRequired,
+                'percentage' => $percentage,
+                'is_complete' => $percentage === 100,
+                'has_expired' => $hasExpired,
+                'has_expiring_soon' => $hasExpiringSoon,
+                'matrix' => $matrix,
+            ];
+        });
+
+        // 4. Filter Kepatuhan (Status)
+        if ($request->filled('compliance_status')) {
+            $status = $request->query('compliance_status');
+            $complianceRecords = $complianceRecords->filter(function ($item) use ($status) {
+                return match ($status) {
+                    'complete' => $item['is_complete'],
+                    'incomplete' => ! $item['is_complete'],
+                    'has_expired' => $item['has_expired'],
+                    'has_expiring' => $item['has_expiring_soon'],
+                    default => true,
+                };
+            })->values();
+        }
+
+        // 5. Expiry Tracking Query (Monitoring Masa Berlaku)
+        $expiryQuery = EmployeeDocument::query()
+            ->whereNotNull('expiry_date')
+            ->with(['employee.department', 'category']);
+
+        if ($request->filled('expiry_timeframe')) {
+            $tf = $request->query('expiry_timeframe');
+            if ($tf === 'expired') {
+                $expiryQuery->where('expiry_date', '<', $today);
+            } elseif ($tf === 'within_30') {
+                $expiryQuery->where('expiry_date', '>=', $today)
+                    ->where('expiry_date', '<=', $today->copy()->addDays(30));
+            } elseif ($tf === 'within_60') {
+                $expiryQuery->where('expiry_date', '>=', $today)
+                    ->where('expiry_date', '<=', $today->copy()->addDays(60));
+            } elseif ($tf === 'within_90') {
+                $expiryQuery->where('expiry_date', '>=', $today)
+                    ->where('expiry_date', '<=', $today->copy()->addDays(90));
+            }
+        }
+
+        $expiringDocuments = $expiryQuery->orderBy('expiry_date', 'asc')->paginate(15)->withQueryString();
+
+        // 6. Metrics Kepatuhan
+        $totalEmpCount = max(1, Employee::where('is_active', true)->count());
+        $fullyCompliantCount = Employee::where('is_active', true)
+            ->get()
+            ->filter(function ($emp) use ($requiredCategories, $totalRequired) {
+                $verifiedCatIds = $emp->documents
+                    ->where('status', EmployeeDocument::STATUS_VERIFIED)
+                    ->pluck('document_category_id')
+                    ->unique();
+                $fulfilled = $requiredCategories->whereIn('id', $verifiedCatIds)->count();
+                return $fulfilled === $totalRequired;
+            })
+            ->count();
+
+        $metrics = [
+            'total_employees' => $totalEmpCount,
+            'fully_compliant' => $fullyCompliantCount,
+            'compliance_rate' => round(($fullyCompliantCount / $totalEmpCount) * 100),
+            'total_expired' => EmployeeDocument::whereNotNull('expiry_date')->where('expiry_date', '<', $today)->count(),
+            'total_expiring_soon' => EmployeeDocument::whereNotNull('expiry_date')
+                ->where('expiry_date', '>=', $today)
+                ->where('expiry_date', '<=', $today->copy()->addDays(30))
+                ->count(),
+        ];
+
+        $departments = Department::orderBy('name')->get();
+
+        return view('documents.compliance', compact(
+            'metrics',
+            'requiredCategories',
+            'complianceRecords',
+            'expiringDocuments',
+            'departments'
+        ));
+    }
+
     public function storeCategory(StoreDocumentCategoryRequest $request): RedirectResponse
     {
         $category = DocumentCategory::create([

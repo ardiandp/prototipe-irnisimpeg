@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P08 — Dokumen, Disiplin, dan Aset
-- **Current Task:** P08-T01 — Kategori dan dokumen pegawai
+- **Current Task:** P08-T02 — Masa berlaku dan kelengkapan dokumen
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 96%
+- **Overall Progress:** 96.5%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `7e47b15` (`P08-T01`)
+- **Last Commit:** `094fa80` (`P08-T02`)
 
 ## Keputusan Tetap
 
@@ -83,11 +83,37 @@
 | P07-T04 | Peserta dan riwayat training | DONE | `migrate`, `db:seed`, `artisan test` (106/106 pass) | `1755353` |
 | P07-T05 | Mutasi/promosi/demosi | DONE | `migrate`, `db:seed`, `artisan test` (113/113 pass) | `9e04976` |
 | P07-T06 | Histori organisasi dan jabatan | DONE | `migrate`, `artisan test` (117/117 pass) | `087ed41` |
-| P08-T01 | Kategori dan dokumen pegawai | DONE | `migrate`, `db:seed`, `artisan test` (125/125 pass) | `7e47b15` |
+| P08-T01 | Kategori dan dokumen pegawai | DONE | `migrate`, `db:seed`, `artisan test` (125/125 pass) | `7a57046` |
+| P08-T02 | Masa berlaku dan kelengkapan dokumen | DONE | `artisan test` (130/130 pass) | `094fa80` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P08-T02 — Masa berlaku dan kelengkapan dokumen
+- Status: DONE
+- Tujuan: Menyediakan dashboard kepatuhan berkas kepegawaian (document compliance audit matrix) untuk mendeteksi kelengkapan dokumen wajib per pegawai (KTP, NPWP, KK, IJZ, PKWT, NDA), rasio kepatuhan perusahaan, serta sistem peringatan dini (early warning expiry tracking) dokumen yang mendekati kedaluwarsa (&le; 30, &le; 60, &le; 90 hari) atau sudah kedaluwarsa.
+- Implementasi:
+  - Mengembangkan metode `compliance` pada `App\Http\Controllers\Document\EmployeeDocumentController`:
+    - Mengalkulasi matriks kelengkapan seluruh dokumen wajib terverifikasi per pegawai dan menghitung persentase kepatuhan (0% – 100%).
+    - Menghitung metrik agregat: Tingkat Kepatuhan Perusahaan (%), Total Pegawai Berkas Lengkap 100%, Total Dokumen Kedaluwarsa, dan Dokumen Segera Berakhir (&le; 30 Hari).
+    - Memfasilitasi filter multi-parameter: Departemen, Status Kepatuhan (`complete`, `incomplete`, `has_expired`, `has_expiring`), dan Pencarian Nama/NIP.
+    - Query pelacakan masa berlaku (Expiry Monitoring) dengan filter rentang kedaluwarsa (`expired`, `within_30`, `within_60`, `within_90`).
+  - Merancang antarmuka AdminLTE 4 di `resources/views/documents/compliance.blade.php`:
+    - Tab 1: Matriks audit kelengkapan berkas wajib dengan indikator visual progress bar dan ikon status per kategori dokumen wajib (lengkap terverifikasi, segera berakhir, kedaluwarsa, atau belum dilengkapi).
+    - Tab 2: Monitoring masa berlaku dan kedaluwarsa dokumen lengkap dengan perhitungan sisa hari masa berlaku dan tautan cepat ke berkas terkait.
+  - Mendaftarkan rute `/documents/compliance` pada `routes/web.php` dan memperbarui menu navigasi di `config/simpeg_menu.php` dengan submenu 'Kelengkapan & Kedaluwarsa'.
+  - Menambahkan pengujian komprehensif di `tests/Feature/DocumentComplianceAndExpiryTest.php`.
+- File yang dibuat/diubah:
+  - `app/Http/Controllers/Document/EmployeeDocumentController.php`
+  - `resources/views/documents/compliance.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/DocumentComplianceAndExpiryTest.php`
+- Test/command: `artisan test --filter=DocumentComplianceAndExpiryTest` (5/5 passed, 25 assertions) & `artisan test` (130/130 passed, 692 assertions).
+- Hasil: Sistem matriks kelengkapan berkas dan monitoring peringatan kedaluwarsa dokumen berjalan 100% mulus sesuai kebutuhan audit kepatuhan PRD M11.
+- Acceptance criteria: Seluruh kriteria penerimaan P08-T02 terpenuhi 100%.
+- Commit: `094fa80` (`[P08-T02]`).
 
 ### P08-T01 — Kategori dan dokumen pegawai
 - Status: DONE

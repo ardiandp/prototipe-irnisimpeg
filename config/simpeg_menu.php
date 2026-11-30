@@ -148,9 +148,12 @@ return [
     [
         'label' => 'Dokumen Pegawai',
         'icon' => 'bi bi-folder2-open',
-        'route' => 'documents.index',
         'active' => ['documents*'],
         'permission' => 'document.view',
+        'children' => [
+            ['label' => 'Semua Dokumen', 'route' => 'documents.index', 'active' => ['documents']],
+            ['label' => 'Kelengkapan & Kedaluwarsa', 'route' => 'documents.compliance', 'active' => ['documents/compliance*']],
+        ],
     ],
     [
         'label' => 'Disiplin',
