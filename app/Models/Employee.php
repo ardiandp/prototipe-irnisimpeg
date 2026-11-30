@@ -161,6 +161,11 @@ class Employee extends Model
         return $this->hasMany(TrainingParticipant::class)->orderByDesc('id');
     }
 
+    public function careerTransitions(): HasMany
+    {
+        return $this->hasMany(CareerTransition::class)->orderByDesc('effective_date');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

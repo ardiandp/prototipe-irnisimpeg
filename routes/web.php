@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Career\CareerTransitionController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\NotificationController;
@@ -184,6 +185,16 @@ Route::middleware('auth')->group(function () {
             Route::patch('/schedules/{schedule}/status', [TrainingController::class, 'updateScheduleStatus'])->name('schedules.status');
             Route::post('/participants', [TrainingParticipantController::class, 'store'])->name('participants.store');
             Route::put('/participants/{participant}/result', [TrainingParticipantController::class, 'updateResult'])->name('participants.result');
+        });
+    });
+
+    Route::prefix('career')->name('career.')->group(function () {
+        Route::middleware('permission:career.view')->group(function () {
+            Route::get('/', [CareerTransitionController::class, 'index'])->name('index');
+        });
+
+        Route::middleware('permission:career.manage')->group(function () {
+            Route::post('/', [CareerTransitionController::class, 'store'])->name('store');
         });
     });
 

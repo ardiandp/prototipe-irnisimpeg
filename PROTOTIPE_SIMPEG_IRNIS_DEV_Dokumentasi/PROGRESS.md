@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P07 — Performance, Training, Career, Organization
-- **Current Task:** P07-T04 — Peserta dan riwayat training
+- **Current Task:** P07-T05 — Mutasi/promosi/demosi
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 93%
+- **Overall Progress:** 94%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `a4af7f5` (`P07-T04`)
+- **Last Commit:** `b09d9cc` (`P07-T05`)
 
 ## Keputusan Tetap
 
@@ -80,11 +80,48 @@
 | P07-T01 | Periode dan indikator kinerja | DONE | `migrate`, `db:seed`, `artisan test` (87/87 pass) | `3d1d1ea` |
 | P07-T02 | Self assessment dan penilaian atasan | DONE | `migrate`, `db:seed`, `artisan test` (93/93 pass) | `0e0d512` |
 | P07-T03 | Katalog dan jadwal training | DONE | `migrate`, `db:seed`, `artisan test` (99/99 pass) | `58f1d08` |
-| P07-T04 | Peserta dan riwayat training | DONE | `migrate`, `db:seed`, `artisan test` (106/106 pass) | `a4af7f5` |
+| P07-T04 | Peserta dan riwayat training | DONE | `migrate`, `db:seed`, `artisan test` (106/106 pass) | `1755353` |
+| P07-T05 | Mutasi/promosi/demosi | DONE | `migrate`, `db:seed`, `artisan test` (113/113 pass) | `b09d9cc` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P07-T05 — Mutasi/promosi/demosi
+- Status: DONE
+- Tujuan: Menyediakan manajemen pergerakan karier pegawai (career transitions) mencakup promosi jabatan (promotion), mutasi unit kerja / rotasi cabang (mutation), serta penyesuaian tingkatan/demosi (demotion) dengan pencatatan nomor SK Direksi, tanggal efektif, pembaruan data penugasan pegawai, dan pelacakan riwayat perubahan struktur organisasi.
+- Implementasi:
+  - Membuat migrasi `database/migrations/2026_11_29_000025_create_career_transitions_table.php` untuk tabel `career_transitions` dengan relasi lengkap ke cabang, departemen, jabatan, job grade, dan atasan langsung lama serta baru.
+  - Membuat model `CareerTransition` lengkap dengan konstanta jenis transisi (`promotion`, `mutation`, `demotion`), status (`pending`, `approved`, `cancelled`), accessor badge & label, dan relasi ke `Employee`, `Branch`, `Department`, `Position`, `JobGrade`, `User`.
+  - Menghubungkan relasi `Employee::careerTransitions()` dan menambahkan accessor `Position::getNameAttribute()`.
+  - Menambahkan alokasi permission `career.view` dan `career.manage` pada `database/seeders/RbacSeeder.php` untuk `hr_staff` serta `career.view` untuk `department_manager`.
+  - Membuat Form Request `StoreCareerTransitionRequest` dengan validasi parameter pergerakan karier, nomor SK, dan otorisasi `career.manage`.
+  - Membuat controller `App\Http\Controllers\Career\CareerTransitionController`:
+    - `index`: Menyajikan 4 kartu metrik counter (Total Transisi Karier, Promosi Jabatan, Mutasi Horizontal, Demosi/Penyesuaian), filter jenis pergerakan, departemen, status keputusan, pencarian nama/NIP/nomor SK, formulir pembuatan SK karier baru, dan tabel riwayat pergerakan organisasi.
+    - `store`: Menyimpan keputusan transisi, memperbarui data profil pegawai secara real-time (`branch_id`, `department_id`, `position_id`, `job_grade_id`, `manager_id`), mencatat ke `EmployeeChangeLog` dan audit log `career.transition_created`.
+  - Merancang antarmuka AdminLTE 4 di `resources/views/career/index.blade.php` lengkap dengan kartu ringkasan, formulir collapsible dengan deteksi otomatis struktur kerja pegawai saat ini via JavaScript, perbandingan visual struktur jabatan lama vs struktur jabatan baru, dan modal rincian keputusan SK.
+  - Memperbarui rute di `routes/web.php` (`/career`) dan memastikan menu sidebar di `config/simpeg_menu.php`.
+  - Membuat seeder `database/seeders/CareerTransitionSeeder.php` yang mengisi 18 pergerakan karier sintetis realistis (8 promosi, 8 mutasi cabang/departemen, 2 demosi penyesuaian) sepanjang tahun 2026.
+  - Mendaftarkan seeder ke `database/seeders/DatabaseSeeder.php`.
+  - Menambahkan pengujian komprehensif di `tests/Feature/CareerTransitionTest.php`.
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000025_create_career_transitions_table.php`
+  - `app/Models/CareerTransition.php`
+  - `app/Models/Employee.php`
+  - `app/Models/Position.php`
+  - `app/Http/Requests/Career/StoreCareerTransitionRequest.php`
+  - `app/Http/Controllers/Career/CareerTransitionController.php`
+  - `database/seeders/RbacSeeder.php`
+  - `database/seeders/CareerTransitionSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `resources/views/career/index.blade.php`
+  - `config/simpeg_menu.php`
+  - `routes/web.php`
+  - `tests/Feature/CareerTransitionTest.php`
+- Test/command: `artisan migrate --force`, `artisan db:seed --class=RbacSeeder`, `artisan db:seed --class=CareerTransitionSeeder` (18 riwayat karier terisi), `artisan test --filter=CareerTransitionTest` (7/7 passed, 35 assertions) & `artisan test` (113/113 passed, 618 assertions).
+- Hasil: Modul mutasi, promosi, dan demosi pegawai berfungsi 100% mulus, pembaruan pegawai otomatis terintegrasi ke struktur organisasi, dan audit log tercatat akurat.
+- Acceptance criteria: Seluruh kriteria penerimaan P07-T05 terpenuhi 100%.
+- Commit: `b09d9cc` (`[P07-T05]`).
 
 ### P07-T04 — Peserta dan riwayat training
 - Status: DONE
