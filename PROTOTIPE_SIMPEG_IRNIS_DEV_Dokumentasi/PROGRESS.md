@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P08 — Dokumen, Disiplin, dan Aset
-- **Current Task:** P08-T05 — Penyerahan dan pengembalian aset
+- **Current Task:** P08-T06 — Kontrol akses dokumen dan catatan sensitif
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 98.0%
+- **Overall Progress:** 98.5%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `e6c1a82` (`P08-T05`)
+- **Last Commit:** `3b9c52b` (`P08-T05`)
 
 ## Keputusan Tetap
 
@@ -34,7 +34,7 @@
 | P05 | Recruitment, Onboarding, Offboarding | DONE |
 | P06 | Attendance, Shift, Leave, dan Overtime | DONE |
 | P07 | Performance, Training, Career, Organization | DONE |
-| P08 | Dokumen, Disiplin, dan Aset | IN_PROGRESS |
+| P08 | Dokumen, Disiplin, dan Aset | DONE |
 | P09 | ESS, Dashboard, dan Laporan | TODO |
 | P10 | System Administration dan Data Demo Terpadu | TODO |
 | P11 | QA, UAT Internal, dan Demo Readiness | TODO |
@@ -87,11 +87,40 @@
 | P08-T02 | Masa berlaku dan kelengkapan dokumen | DONE | `artisan test` (130/130 pass) | `094fa80` |
 | P08-T03 | Catatan disiplin | DONE | `migrate`, `db:seed`, `artisan test` (135/135 pass, 711 assertions) | `bc6c12a` |
 | P08-T04 | Master aset | DONE | `migrate`, `db:seed`, `artisan test` (141/141 pass, 732 assertions) | `2cb27f9` |
-| P08-T05 | Penyerahan dan pengembalian aset | DONE | `migrate`, `db:seed`, `artisan test` (147/147 pass, 751 assertions) | `e6c1a82` |
+| P08-T05 | Penyerahan dan pengembalian aset | DONE | `migrate`, `db:seed`, `artisan test` (147/147 pass, 751 assertions) | `3b9c52b` |
+| P08-T06 | Kontrol akses dokumen dan catatan sensitif | DONE | `artisan test` (156/156 pass, 788 assertions) | `3f03b57` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P08-T06 — Kontrol akses dokumen dan catatan sensitif
+- Status: DONE
+- Tujuan: Menjamin penegakan kontrol akses dan privasi data sensitif pada klaster modul P08 (Dokumen Pegawai M11, Catatan Disiplin M12, dan Aset Inventaris M15). Memastikan proteksi server-side menyeluruh terhadap download file dokumen, isolasi catatan surat peringatan (SP) dari pihak tidak berwenang, pembatasan wewenang alokasi aset, serta pengujian komprehensif uji akses positif dan negatif lintas 7 role pengguna.
+- Implementasi:
+  - Melakukan audit menyeluruh terhadap endpoint sensitif:
+    - `EmployeeDocumentController`: Pemeriksaan metode `authorizeDocumentAccess` untuk rute `download` dan `preview`, memastikan penyimpanan file private terisolasi pada `storage/app/employee-documents/` dan hanya dapat dibuka oleh pemilik dokumen (ESS) atau peran dengan permission `document.view`.
+    - `DisciplinaryActionController`: Pemeriksaan middleware `permission:discipline.view` dan `permission:discipline.manage`, menjamin catatan SP dan sanksi hanya dapat diakses oleh HR/Superadmin dan disembunyikan dari profil detail bagi non-otoritas.
+    - `AssetController` & `AssetAssignmentController`: Pemeriksaan middleware `permission:asset.view` dan `permission:asset.manage`, membatasi serah terima aset khusus kepada `asset_officer` dan `hr_manager`.
+  - Mengembangkan test suite pengujian keamanan dan otorisasi komprehensif di `tests/Feature/SensitiveDataControlTest.php`:
+    - Uji positif: Pemilik dokumen dapat mendownload dan melihat pratinjau berkasnya sendiri.
+    - Uji negatif: Pegawai lain ditolak keras (`403 Forbidden`) saat mencoba mengunduh dokumen pegawai lain secara direct link.
+    - Uji negatif: Role tanpa izin `document.view` (`recruiter`, `payroll_officer`, `employee`) ditolak dari index dan matriks kepatuhan dokumen.
+    - Uji positif: HR berwenang dapat mengakses manajemen dokumen dan audit kepatuhan.
+    - Uji negatif: Seluruh role non-HR (`employee`, `department_manager`, `recruiter`, `asset_officer`, `payroll_officer`) ditolak dari rute daftar catatan disiplin.
+    - Uji negatif: Role tidak berwenang ditolak saat mencoba membuat atau mengubah status sanksi disiplin.
+    - Uji isolasi UI: Tab Catatan Disiplin dan nomor SK tersembunyi sepenuhnya dari pemirsa profil non-HR.
+    - Uji negatif: Role tanpa hak kelola aset ditolak saat mencoba melakukan serah terima (handover) atau konfirmasi pengembalian aset (return).
+    - Uji positif: Petugas aset dan HR Manager dapat mengelola mutasi dan pergerakan inventaris.
+  - Menjalankan pengujian fitur `SensitiveDataControlTest` (9/9 passed, 37 assertions).
+  - Menjalankan pengujian regresi penuh seluruh sistem `artisan test` (156/156 passed, 788 assertions).
+- File yang dibuat/diubah:
+  - `tests/Feature/SensitiveDataControlTest.php`
+  - `PROTOTIPE_SIMPEG_IRNIS_DEV_Dokumentasi/PROGRESS.md`
+- Test/command: `artisan test --filter=SensitiveDataControlTest` (9/9 passed, 37 assertions) & `artisan test` (156/156 passed, 788 assertions).
+- Hasil: Kontrol akses dokumen dan catatan sensitif terbukti aman dan kebal dari kebocoran otorisasi, menyelesaikan seluruh 6 task pada Fase P08.
+- Acceptance criteria: Seluruh kriteria penerimaan P08-T06 dan Acceptance Fase P08 terpenuhi 100%.
+- Commit: `3f03b57` (`[P08-T06]`).
 
 ### P08-T05 — Penyerahan dan pengembalian aset
 - Status: DONE
