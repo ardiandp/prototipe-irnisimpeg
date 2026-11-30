@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             CareerTransitionSeeder::class,
             DocumentCategorySeeder::class,
             EmployeeDocumentSeeder::class,
+            DisciplinaryActionSeeder::class,
         ]);
     }
 }

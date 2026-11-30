@@ -86,6 +86,13 @@
             Riwayat Karier ({{ $employee->careerTransitions->count() }})
           </button>
         </li>
+        @if (auth()->user()?->hasPermission('discipline.view'))
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {{ $activeTab === 'discipline' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-discipline" type="button" role="tab">
+              Catatan Disiplin ({{ $employee->disciplinaryActions->count() }})
+            </button>
+          </li>
+        @endif
         <li class="nav-item" role="presentation">
           <button class="nav-link {{ $activeTab === 'history' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-history" type="button" role="tab">
             History ({{ $employee->changeLogs->count() }})
@@ -397,6 +404,64 @@
             </table>
           </div>
         </div>
+
+        @if (auth()->user()?->hasPermission('discipline.view'))
+          {{-- Tab Disiplin (Restricted HR/Admin) --}}
+          <div class="tab-pane fade {{ $activeTab === 'discipline' ? 'show active' : '' }}" id="tab-discipline" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="mb-0 fw-semibold text-danger"><i class="bi bi-shield-slash me-1"></i> Riwayat Tindakan Disiplin &amp; Surat Peringatan</h6>
+              @if (auth()->user()?->hasPermission('discipline.manage'))
+                <a href="{{ route('discipline.index') }}" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-plus-circle me-1"></i> Kelola / Tambah Sanksi
+                </a>
+              @endif
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>No. Surat / SK</th>
+                    <th>Tipe Sanksi</th>
+                    <th>Kategori &amp; Kronologi</th>
+                    <th>Masa Berlaku</th>
+                    <th>Status</th>
+                    <th>Otorisator</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse ($employee->disciplinaryActions as $action)
+                    <tr>
+                      <td class="fw-semibold text-nowrap">{{ $action->letter_number ?? '-' }}</td>
+                      <td>
+                        <span class="badge {{ $action->action_type_badge }}">
+                          {{ $action->action_type_label }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="fw-semibold">{{ ucfirst(str_replace('_', ' ', $action->violation_category)) }}</div>
+                        <div class="small text-muted">{{ Str::limit($action->description, 100) }}</div>
+                      </td>
+                      <td class="small text-nowrap">
+                        <div>{{ $action->start_date?->format('d M Y') }} s/d</div>
+                        <div class="text-muted">{{ $action->end_date ? $action->end_date->format('d M Y') : 'Tidak ditentukan' }}</div>
+                      </td>
+                      <td>
+                        <span class="badge {{ $action->status_badge }}">
+                          {{ $action->status_label }}
+                        </span>
+                      </td>
+                      <td class="small">{{ $action->authorizedBy?->name ?? 'HRD' }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="6" class="text-center text-muted py-3">Tidak ada catatan pelanggaran disiplin untuk pegawai ini.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        @endif
 
         {{-- Tab 9: Change History --}}
         <div class="tab-pane fade {{ $activeTab === 'history' ? 'show active' : '' }}" id="tab-history" role="tabpanel">

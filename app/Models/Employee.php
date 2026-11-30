@@ -171,6 +171,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeDocument::class)->orderByDesc('id');
     }
 
+    public function disciplinaryActions(): HasMany
+    {
+        return $this->hasMany(DisciplinaryAction::class)->orderByDesc('incident_date');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

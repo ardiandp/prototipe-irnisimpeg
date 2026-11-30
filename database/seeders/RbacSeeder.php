@@ -98,7 +98,9 @@ class RbacSeeder extends Seeder
                     'leave.view', 'leave.manage', 'overtime.view', 'performance.view', 'performance.manage',
                     'training.view', 'training.manage',
                     'career.view', 'career.manage',
-                    'document.view', 'document.manage', 'report.view',
+                    'document.view', 'document.manage',
+                    'discipline.view', 'discipline.manage',
+                    'report.view',
                 ],
             ],
             'department_manager' => [

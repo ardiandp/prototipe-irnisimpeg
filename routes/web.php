@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Career\CareerTransitionController;
+use App\Http\Controllers\Discipline\DisciplinaryActionController;
 use App\Http\Controllers\Document\EmployeeDocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeProfileController;
@@ -215,6 +216,17 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/{document}/download', [EmployeeDocumentController::class, 'download'])->name('download');
         Route::get('/{document}/preview', [EmployeeDocumentController::class, 'preview'])->name('preview');
+    });
+
+    Route::prefix('discipline')->name('discipline.')->group(function () {
+        Route::middleware('permission:discipline.view')->group(function () {
+            Route::get('/', [DisciplinaryActionController::class, 'index'])->name('index');
+        });
+
+        Route::middleware('permission:discipline.manage')->group(function () {
+            Route::post('/', [DisciplinaryActionController::class, 'store'])->name('store');
+            Route::patch('/{discipline}/status', [DisciplinaryActionController::class, 'updateStatus'])->name('status');
+        });
     });
 
     Route::prefix('organization')->name('organization.')->group(function () {

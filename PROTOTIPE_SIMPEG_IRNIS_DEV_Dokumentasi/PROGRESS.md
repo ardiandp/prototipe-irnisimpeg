@@ -6,11 +6,11 @@
 
 - **Project:** Prototipe SIMPEG IRNIS DEV
 - **Current Phase:** P08 — Dokumen, Disiplin, dan Aset
-- **Current Task:** P08-T02 — Masa berlaku dan kelengkapan dokumen
+- **Current Task:** P08-T03 — Catatan disiplin
 - **Overall Status:** IN_PROGRESS
-- **Overall Progress:** 96.5%
+- **Overall Progress:** 97.0%
 - **Last Updated:** 2026-11-30
-- **Last Commit:** `094fa80` (`P08-T02`)
+- **Last Commit:** `bfa3731` (`P08-T03`)
 
 ## Keputusan Tetap
 
@@ -85,10 +85,52 @@
 | P07-T06 | Histori organisasi dan jabatan | DONE | `migrate`, `artisan test` (117/117 pass) | `087ed41` |
 | P08-T01 | Kategori dan dokumen pegawai | DONE | `migrate`, `db:seed`, `artisan test` (125/125 pass) | `7a57046` |
 | P08-T02 | Masa berlaku dan kelengkapan dokumen | DONE | `artisan test` (130/130 pass) | `094fa80` |
+| P08-T03 | Catatan disiplin | DONE | `migrate`, `db:seed`, `artisan test` (135/135 pass, 711 assertions) | `bfa3731` |
 
 Tambahkan baris untuk seluruh task berikutnya saat mulai dikerjakan.
 
 ## Current Task Detail
+
+### P08-T03 — Catatan disiplin
+- Status: DONE
+- Tujuan: Menyediakan pencatatan dan pengelolaan riwayat sanksi dan kedisiplinan pegawai (Teguran Lisan, SP 1, SP 2, SP 3, Skorsing Sementara, Demosi Penalti) lengkap dengan masa berlaku, status sanksi (aktif, selesai, kedaluwarsa, batal), audit log penerbitan/pembaruan sanksi, proteksi kerahasiaan RBAC ketat (hanya dapat dilihat oleh peran berwenang `discipline.view` / HR, tidak bocor ke publik atau pegawai umum), dan integrasi tab Catatan Disiplin pada profil detail pegawai.
+- Implementasi:
+  - Membuat tabel migrasi `database/migrations/2026_11_29_000027_create_disciplinary_actions_table.php` untuk menyimpan rekaman tindakan disiplin pegawai (`employee_id`, `action_type`, `letter_number`, `incident_date`, `start_date`, `end_date`, `violation_category`, `severity_level`, `description`, `penalty_details`, `status`, `follow_up_notes`, `authorized_by_user_id`, `created_by_user_id`).
+  - Membuat model `App\Models\DisciplinaryAction` dengan konstanta tipe, severitas, dan status sanksi, accessor label & styling badge AdminLTE 4, relasi `employee`, `authorizedBy`, dan `createdBy`.
+  - Menghubungkan relasi `Employee::disciplinaryActions()`.
+  - Menambahkan alokasi permission `discipline.view` dan `discipline.manage` untuk role `hr_staff` di `database/seeders/RbacSeeder.php`.
+  - Membuat Form Request:
+    - `StoreDisciplinaryActionRequest`: Validasi pembuatan sanksi kedisiplinan dan nomor surat/SK.
+    - `UpdateDisciplinaryActionStatusRequest`: Validasi perubahan status sanksi (`active`, `resolved`, `expired`, `cancelled`) dan catatan pembinaan.
+  - Membuat controller `App\Http\Controllers\Discipline\DisciplinaryActionController`:
+    - `index`: Menyajikan 4 metrik ringkasan (Total Tindakan Disiplin, Sanksi SP Aktif, Pelanggaran Berat, Sanksi Selesai/Kedaluwarsa), filter interaktif (tipe sanksi, kategori pelanggaran, tingkat keparahan, status, departemen, pencarian nama/NIP/nomor SK), modal penerbitan sanksi baru, modal pembaruan status pembinaan, dan modal detail kronologi sanksi.
+    - `store`: Menyimpan sanksi kedisiplinan baru dengan pencatatan audit log `discipline.action_created`.
+    - `updateStatus`: Memperbarui status sanksi dan catatan hasil pembinaan pegawai dengan audit log `discipline.status_updated`.
+  - Mengintegrasikan tab 'Catatan Disiplin' di `resources/views/employees/show.blade.php` yang diproteksi secara ketat menggunakan `@if (auth()->user()?->hasPermission('discipline.view'))`.
+  - Mendaftarkan rute `/discipline` di `routes/web.php` dan memastikan menu sidebar di `config/simpeg_menu.php`.
+  - Membuat seeder `database/seeders/DisciplinaryActionSeeder.php` yang mengisi 12 variasi kasus tindakan disiplin realistis (Teguran Lisan, SP 1, SP 2, SP 3, Skorsing, Demosi Sanksi) dengan berbagai status (`active`, `resolved`, `expired`).
+  - Mendaftarkan `DisciplinaryActionSeeder::class` di `database/seeders/DatabaseSeeder.php`.
+  - Membuat pengujian fitur komprehensif di `tests/Feature/DisciplinaryActionTest.php` (pengujian otorisasi HR, penolakan akses peran tanpa izin, CRUD sanksi, dan proteksi tab profil pegawai).
+- File yang dibuat/diubah:
+  - `database/migrations/2026_11_29_000027_create_disciplinary_actions_table.php`
+  - `app/Models/DisciplinaryAction.php`
+  - `app/Models/Employee.php`
+  - `app/Http/Requests/Discipline/StoreDisciplinaryActionRequest.php`
+  - `app/Http/Requests/Discipline/UpdateDisciplinaryActionStatusRequest.php`
+  - `app/Http/Controllers/Discipline/DisciplinaryActionController.php`
+  - `app/Http/Controllers/EmployeeController.php`
+  - `resources/views/discipline/index.blade.php`
+  - `resources/views/employees/show.blade.php`
+  - `database/seeders/RbacSeeder.php`
+  - `database/seeders/DisciplinaryActionSeeder.php`
+  - `database/seeders/DatabaseSeeder.php`
+  - `routes/web.php`
+  - `config/simpeg_menu.php`
+  - `tests/Feature/DisciplinaryActionTest.php`
+- Test/command: `artisan test --filter=DisciplinaryActionTest` (5/5 passed, 19 assertions) & `artisan test` (135/135 passed, 711 assertions).
+- Hasil: Modul catatan disiplin dan surat peringatan beroperasi 100% dengan proteksi privasi ketat sesuai regulasi kepatuhan kepegawaian.
+- Acceptance criteria: Seluruh kriteria penerimaan P08-T03 terpenuhi 100%.
+- Commit: `bfa3731` (`[P08-T03]`).
 
 ### P08-T02 — Masa berlaku dan kelengkapan dokumen
 - Status: DONE
